@@ -9,7 +9,18 @@
 export type Pic = { img: string; hint: string; tone?: "dark" | "light" | "warm" | "sky" | "steel" };
 
 export const BRAND = "TWINTYRE";
-export const LEGAL_NAME = "Twintyre Carbonloop Private Limited";
+export const LEGAL_NAME = "TWINTYRE CARBONLOOP";
+
+export const contact = {
+  address: ["722+723/3 GIDC Halol New II,", "Maswad, Halol, Panchmahal,", "Gujarat 389350, India"],
+  mapUrl: "https://maps.app.goo.gl/9PHgzx9V72AE5Hd58",
+  directions: "Get directions",
+  email: "info@twintyre.com",
+  people: [
+    { name: "Samkit Jain", phone: "+91 76240 71955", tel: "+917624071955" },
+    { name: "Yash Jain", phone: "+91 95589 16102", tel: "+919558916102" },
+  ],
+};
 
 export const nav = {
   primary: "What we make",
@@ -245,20 +256,14 @@ export const partners = {
 export const footer = {
   contact: "Contact",
   year: 2026,
-  hours: ["Halol, Gujarat, India", "Open Mon–Sat, 9:00 AM – 6:00 PM"],
   privacy: "Privacy policy",
   credit: "Website by arddev",
-  note: "Twintyre Carbonloop Private Limited. All information presented on this website is for informational purposes only and under no circumstances constitutes a public offer. Product images may differ from the actual products. Specifications are approximate and subject to change.",
+  note: "TWINTYRE CARBONLOOP. All information presented on this website is for informational purposes only and under no circumstances constitutes a public offer. Product images may differ from the actual products. Specifications are approximate and subject to change.",
 };
 
 export const menu = [
   { num: 1, label: "About", target: "#about" },
-  { num: 2, label: "What we make", target: "#plant" },
-  { num: 3, label: "Facility", target: "#layout" },
-  { num: 4, label: "Vision", target: "#products" },
-  { num: 5, label: "Values", target: "#rnd" },
-  { num: 6, label: "Philosophy", target: "#quality" },
-  { num: 7, label: "Technology", target: "#technology" },
-  { num: 8, label: "Industries", target: "#network" },
-  { num: 9, label: "Partners", target: "#partners" },
+  { num: 2, label: "Vision", target: "#products" },
+  { num: 3, label: "Technology", target: "#technology" },
+  { num: 4, label: "Industries", target: "#network" },
 ];

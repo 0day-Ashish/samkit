@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { BRAND, footer, network, partners, technology } from "../content";
+import { BRAND, contact, footer, LEGAL_NAME, network, partners, technology } from "../content";
 import { gsap, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Icon, Lines, Panel, Ph, Plus, useHeaderTheme, useScene } from "../ui";
 
@@ -224,14 +224,35 @@ export function Footer({ onContact }: { onContact: () => void }) {
       >
         {BRAND}
       </a>
-      <p className="t-small ft__hours">
-        <Lines lines={footer.hours} />
-      </p>
+      <div className="ft__info t-small">
+        <address className="ft__address">
+          <Lines lines={contact.address} />
+          <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="ft__link">
+            {contact.directions} <Arrow />
+          </a>
+        </address>
+        <ul className="ft__people">
+          {contact.people.map((p) => (
+            <li key={p.tel}>
+              <span className="t-grey">{p.name}</span>
+              <a href={`tel:${p.tel}`} className="ft__link">
+                {p.phone}
+              </a>
+            </li>
+          ))}
+          <li>
+            <span className="t-grey">Email</span>
+            <a href={`mailto:${contact.email}`} className="ft__link">
+              {contact.email}
+            </a>
+          </li>
+        </ul>
+      </div>
       <div className="ft__row t-small">
         <span>
-          © {footer.year}. {BRAND}
+          © {footer.year}. {LEGAL_NAME}
         </span>
-        <a href="#" className="ft__privacy">
+        <a href="/privacy" className="ft__privacy">
           {footer.privacy}
         </a>
         <span className="ft__credit">{footer.credit}</span>

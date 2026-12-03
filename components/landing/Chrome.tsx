@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BRAND, footer, menu, nav, preloader } from "./content";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BRAND, contact, footer, menu, nav, preloader } from "./content";
 import { getLenis, gsap, scrollToTarget, u } from "./scroll";
 import { Dot, Ph } from "./ui";
 
@@ -208,22 +208,49 @@ export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: (
    Side modals: menu + contact form
    ========================================================================= */
 
-function SideModal({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: React.ReactNode; label: string }) {
+/**
+ * Left slide-in panel shared by the menu and the contact form:
+ * dims the page, slides in from the left, the title rises, content staggers in.
+ */
+function SlidePanel({
+  open,
+  onClose,
+  label,
+  title,
+  onOpened,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  label: string;
+  title: string;
+  onOpened?: () => void;
+  children: React.ReactNode;
+}) {
   useEffect(() => {
+    if (!open) return;
     const l = getLenis();
-    if (open) l?.stop();
-    else l?.start();
+    l?.stop();
+    const t = onOpened ? setTimeout(onOpened, 900) : undefined;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [open, onClose]);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", esc);
+      l?.start();
+    };
+  }, [open, onClose, onOpened]);
   return (
-    <div className={`modal ${open ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open}>
-      <div className="modal__bg" onClick={onClose} />
-      <div className="modal__panel" data-lenis-prevent>
-        <button className="modal__close" onClick={onClose} aria-label="Close">
-          <i />
-          <i />
+    <div className={`cp ${open ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} inert={!open}>
+      <div className="cp__bg" onClick={onClose} />
+      <div className="cp__panel" data-lenis-prevent>
+        <h2 className="t-h1 cp__title">
+          <span>{title}</span>
+        </h2>
+        <button className="cp__close" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden>
+            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1" />
+          </svg>
         </button>
         {children}
       </div>
@@ -231,20 +258,23 @@ function SideModal({ open, onClose, children, label }: { open: boolean; onClose:
   );
 }
 
+/** stagger index for .cp__in children */
+const stagger = (i: number) => ({ ["--i" as string]: i }) as React.CSSProperties;
+
 export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () => void; onContact: () => void }) {
   return (
-    <SideModal open={open} onClose={onClose} label="Menu">
-      <div className="menu">
-        <ul className="menu__list">
-          {menu.map((m) => (
-            <li key={m.num}>
+    <SlidePanel open={open} onClose={onClose} label="Menu" title="Menu">
+      <nav className="cp__menu">
+        <ul className="mn__list">
+          {menu.map((m, i) => (
+            <li key={m.num} className="cp__in" style={stagger(i)}>
               <a
                 href={m.target}
-                className="menu__link t-h3"
+                className="mn__link"
                 onClick={(e) => {
                   e.preventDefault();
                   onClose();
-                  setTimeout(() => scrollToTarget(m.target), 350);
+                  setTimeout(() => scrollToTarget(m.target), 500);
                 }}
               >
                 <span>{m.label}</span>
@@ -253,55 +283,86 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
             </li>
           ))}
         </ul>
-        <div className="menu__foot">
-          <p className="t-small t-grey">
-            {footer.hours[0]}
-            <br />
-            {footer.hours[1]}
+        <div className="mn__foot cp__in" style={stagger(menu.length)}>
+          <p className="t-small t-grey mn__contact">
+            {contact.people.map((p) => (
+              <a key={p.tel} href={`tel:${p.tel}`}>
+                {p.name} — {p.phone}
+              </a>
+            ))}
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
           </p>
-          <button className="btn-bite" onClick={() => { onClose(); setTimeout(onContact, 350); }}>
+          <button
+            className="cp__send t-small"
+            onClick={() => {
+              onClose();
+              setTimeout(onContact, 450);
+            }}
+          >
             {footer.contact}
           </button>
         </div>
-      </div>
-    </SideModal>
+      </nav>
+    </SlidePanel>
   );
 }
 
+/** Contact side panel. */
 export function Contact({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [sent, setSent] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const focusName = useCallback(() => nameRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (open) return;
+    // reset to a fresh form once the panel has slid away
+    const t = setTimeout(() => setSent(false), 900);
+    return () => clearTimeout(t);
+  }, [open]);
+
   return (
-    <SideModal open={open} onClose={onClose} label="Contact">
-      <form
-        className="form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSent(true);
-        }}
-      >
-        <h2 className="t-h3">{sent ? "Thank you" : "Request a call"}</h2>
-        <p className="t-small t-grey form__sub">{sent ? "We will contact you shortly." : "Leave your details and our team will get back to you."}</p>
-        {!sent && (
-          <>
-            <label className="field">
-              <span className="t-small">Name</span>
-              <input name="name" required autoComplete="name" />
-            </label>
-            <label className="field">
-              <span className="t-small">Phone</span>
-              <input name="phone" type="tel" required autoComplete="tel" />
-            </label>
-            <label className="field">
-              <span className="t-small">Company</span>
-              <input name="company" autoComplete="organization" />
-            </label>
-            <button className="btn-bite form__send" type="submit">
-              Send
-            </button>
-          </>
-        )}
-      </form>
-    </SideModal>
+    <SlidePanel open={open} onClose={onClose} label="Contact" title={sent ? "Thank you" : "Contact us"} onOpened={focusName}>
+      {sent ? (
+        <p className="t-text cp__done cp__in" style={stagger(0)}>
+          We have received your request.
+          <br />
+          Our team will contact you shortly.
+        </p>
+      ) : (
+        <form
+          className="cp__form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // TODO: deliver submissions (email service / API route) before launch
+            setSent(true);
+          }}
+        >
+          <div className="cp__fields cp__in" style={stagger(0)}>
+            <input ref={nameRef} className="cp__input" name="name" placeholder="Your name" required autoComplete="name" aria-label="Your name" />
+            <input className="cp__input" name="phone" type="tel" placeholder="Your phone number" required autoComplete="tel" aria-label="Your phone number" />
+          </div>
+          <label className="cp__check t-small cp__in" style={stagger(1)}>
+            <input type="checkbox" name="consent" required />
+            <i aria-hidden />
+            <span>
+              I <b>consent</b> to the processing of my personal data in accordance with{" "}
+              <a href="/privacy" target="_blank" rel="noopener">
+                <b>the personal data processing policy</b>
+              </a>
+            </span>
+          </label>
+          <label className="cp__check t-small cp__in" style={stagger(2)}>
+            <input type="checkbox" name="marketing" />
+            <i aria-hidden />
+            <span>
+              I <b>consent</b> to receiving marketing communications
+            </span>
+          </label>
+          <button className="cp__send t-small cp__in" style={stagger(3)} type="submit">
+            Send
+          </button>
+        </form>
+      )}
+    </SlidePanel>
   );
 }
 
@@ -319,7 +380,7 @@ export function Cookie({ show }: { show: boolean }) {
   return (
     <div className={`cookie ${hidden ? "is-hidden" : ""}`}>
       <p className="t-small cookie__text">
-        <span className="t-grey">This website uses</span>
+        <a href="/privacy" className="t-grey">This website uses</a>
         <br />
         cookies
       </p>

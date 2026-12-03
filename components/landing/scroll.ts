@@ -1,0 +1,81 @@
+"use client";
+
+import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** The easing used on every transition of the reference site. */
+export const EASE = "cubic-bezier(.7,0,.3,1)";
+gsap.registerEase?.("site", (p: number) => {
+  // cubic-bezier(.7,0,.3,1) approximated with a symmetric power curve
+  return p < 0.5 ? 0.5 * Math.pow(2 * p, 3.2) : 1 - 0.5 * Math.pow(2 * (1 - p), 3.2);
+});
+
+let lenis: Lenis | null = null;
+
+/** 1 design pixel (layout is drawn on a 1440 canvas, 720 on phones) — mirrors `--u` in CSS. */
+export const u = () => (typeof window === "undefined" ? 1 : window.innerWidth / (window.innerWidth < 768 ? 720 : 1440));
+
+/**
+ * Gravity wells: scroll positions where a scene is "at rest" (a panel fully in,
+ * a stat fully shown...). Near a well, wheel input is damped so the page
+ * settles there — the slightly magnetic feel of the reference site.
+ */
+type Well = { st: ScrollTrigger; at: number };
+const wells: Well[] = [];
+
+export function addWells(st: ScrollTrigger, fractions: number[]) {
+  fractions.forEach((at) => wells.push({ st, at }));
+  return () => {
+    for (let i = wells.length - 1; i >= 0; i--) if (wells[i].st === st) wells.splice(i, 1);
+  };
+}
+
+function wellFactor(y: number) {
+  const vh = window.innerHeight;
+  const radius = vh * 0.45;
+  let f = 1;
+  for (const w of wells) {
+    const pos = w.st.start + (w.st.end - w.st.start) * w.at;
+    const d = Math.abs(y - pos);
+    if (d < radius) {
+      const k = 0.38 + 0.62 * Math.pow(d / radius, 1.4);
+      if (k < f) f = k;
+    }
+  }
+  return f;
+}
+
+export function initScroll() {
+  if (lenis) return lenis;
+  lenis = new Lenis({
+    lerp: 0.1,
+    wheelMultiplier: 1,
+    touchMultiplier: 1.4,
+    smoothWheel: true,
+    virtualScroll: (data) => {
+      if (!lenis) return true;
+      const f = wellFactor(lenis.targetScroll);
+      data.deltaY *= f;
+      return true;
+    },
+  });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis?.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  lenis.stop();
+  return lenis;
+}
+
+export function getLenis() {
+  return lenis;
+}
+
+export function scrollToTarget(target: string | number, immediate = false) {
+  if (!lenis) return;
+  lenis.scrollTo(target as string, { duration: immediate ? 0 : 2.2, immediate, easing: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) });
+}
+
+export { gsap, ScrollTrigger };

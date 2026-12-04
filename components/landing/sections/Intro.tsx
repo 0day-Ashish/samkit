@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { hero, idea, stats } from "../content";
+import { hero, idea } from "../content";
 import { heroBrand } from "../Chrome";
 import { gsap, ScrollTrigger, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Lines, Ph, useHeaderTheme, useScene } from "../ui";
@@ -175,65 +175,3 @@ export function Idea() {
     </section>
   );
 }
-
-/* =========================================================================
-   STATS — pinned dark render, three figures roll through
-   ========================================================================= */
-
-export function Stats() {
-  const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
-  const n = stats.items.length;
-
-  useScene(
-    ref,
-    (tl, q) => {
-      tl.fromTo(q(".stats__img"), { scale: 1.3, xPercent: -3 }, { scale: 1, xPercent: 3, duration: 1 }, 0);
-      tl.fromTo(q(".stats__fill"), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
-      // every move is an explicit fromTo, so the state depends only on scroll position
-      // (open-ended .to() tweens record lazy start values and can leave two rows stacked on fast scrubs)
-      const IN = { duration: 0.1, stagger: 0.015, ease: "power2.out", immediateRender: false };
-      const OUT = { duration: 0.1, stagger: 0.015, ease: "power2.in", immediateRender: false };
-      for (let i = 0; i < n; i++) {
-        const spans = q(`.stats__item[data-i='${i}'] .stats__mask > span`);
-        // y: 0 drops the CSS translateY(110%) that GSAP would otherwise keep as a fixed px offset
-        gsap.set(spans, { y: 0, yPercent: 110 });
-        const inAt = i === 0 ? 0 : 0.22 + (i - 1) * 0.33 + 0.1;
-        tl.fromTo(spans, { yPercent: 110 }, { yPercent: 0, ...IN }, inAt);
-        if (i < n - 1) tl.fromTo(spans, { yPercent: 0 }, { yPercent: -110, ...OUT }, 0.22 + i * 0.33);
-      }
-    },
-    [0.12, 0.47, 0.82],
-  );
-
-  return (
-    <section className="stats scene under" ref={ref} data-theme="dark">
-      <h2 className="sr-only">Facts</h2>
-      <div className="scene__sticky">
-        <Ph pic={stats.image} className="stats__img" />
-        <div className="stats__shade" />
-        <div className="stats__ui">
-          <div className="stats__line">
-            <i className="stats__fill" />
-          </div>
-          {stats.items.map((it, i) => (
-            <div className="stats__item" data-i={i} key={i}>
-              <div className="stats__mask stats__label t-text">
-                <span>{it.label}</span>
-              </div>
-              {it.side && (
-                <div className="stats__mask stats__side t-text">
-                  <span>{it.side}</span>
-                </div>
-              )}
-              <div className="stats__mask stats__value">
-                <span>{it.value}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-

@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Brand, Contact, Cookie, Header, Menu, Preloader } from "./Chrome";
 import { initScroll, ScrollTrigger } from "./scroll";
-import { Hero, Idea, Stats } from "./sections/Intro";
+import { Hero, Idea } from "./sections/Intro";
 import { Applications, Closer, Location, MapScene, Plan } from "./sections/Plant";
-import { Comfort, Products, Quality, Rnd, RndMore } from "./sections/Products";
-import { Footer, NetworkMore, Network, Partners, TechMore, Technology } from "./sections/Tech";
+import { Comfort, Products, Rnd, RndMore } from "./sections/Products";
+import { Footer, TechMore, Technology } from "./sections/Tech";
 
 export default function Landing() {
   const [ready, setReady] = useState(false);
@@ -45,7 +45,6 @@ export default function Landing() {
       <main className="page">
         <Hero ready={ready} />
         <Idea />
-        <Stats />
         <Location />
         <Closer />
         <MapScene />
@@ -54,13 +53,9 @@ export default function Landing() {
         <Products />
         <Rnd />
         <RndMore />
-        <Quality />
         <Comfort />
         <Technology />
         <TechMore />
-        <Network />
-        <NetworkMore />
-        <Partners />
       </main>
       <Footer onContact={openContact} />
       <Menu open={menuOpen} onClose={closeMenu} onContact={openContact} />

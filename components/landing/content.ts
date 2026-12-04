@@ -54,15 +54,6 @@ export const idea = {
   ] as Pic[],
 };
 
-export const stats = {
-  image: { img: "", hint: "Dark 3D render — plant / tyre", tone: "dark" } as Pic,
-  items: [
-    { label: "Forms of recycled rubber", side: "", value: "3" },
-    { label: "Founded by", side: "Brothers", value: "2" },
-    { label: "Based in", side: "Gujarat, India", value: "Halol" },
-  ],
-};
-
 export const location = {
   num: 2,
   title: "What we make",
@@ -138,10 +129,6 @@ export const products = {
   image: { img: "", hint: "Founders at the plant / stacked tyres", tone: "sky" } as Pic,
   kicker: ["Two brothers. One vision.", "A shared commitment to the future."],
   body: "Twintyre Carbonloop was founded with a common ambition: to build a progressive manufacturing business in the field of tyre recycling.",
-  second: {
-    image: { img: "", hint: "Recycling line in operation", tone: "steel" } as Pic,
-    text: "Our journey begins with a simple idea: to turn an environmental challenge into an industrial opportunity.",
-  },
   quote: {
     image: { img: "", hint: "Plant / product shot", tone: "sky" } as Pic,
     thumb: { img: "", hint: "Founders portrait", tone: "light" } as Pic,
@@ -180,16 +167,6 @@ export const rnd = {
   ] as Pic[],
 };
 
-export const quality = {
-  num: 6,
-  title: "Philosophy",
-  image: { img: "", hint: "Workers at the recycling line", tone: "warm" } as Pic,
-  kicker: ["Quality is our foundation.", "Employment is our contribution."],
-  body: "Economic growth is our purpose. Profit is simply the by-product.",
-  second: { img: "", hint: "Quality check of recycled rubber", tone: "light" } as Pic,
-  secondLabel: ["Quality is our", "foundation"],
-};
-
 export const comfort = {
   lead: "Turning an environmental challenge into an industrial opportunity.",
   text: " Our true ambition goes beyond building a successful business — it is to create meaningful employment, contribute to industrial growth and strengthen the economy.",
@@ -208,48 +185,17 @@ export const comfort = {
 };
 
 export const technology = {
-  num: 7,
+  num: 6,
   title: "Technology",
   image: { img: "", hint: "Shredder / granulator close-up", tone: "steel" } as Pic,
   kicker: ["The right", "technology"],
   body: "Responsible processes and a commitment to resource recovery turn end-of-life tyres into valuable raw materials.",
   text: "Discarded tyres are shredded, the steel and fibre are separated, and the rubber is granulated and ground into powder, crumb and granules of consistent size and quality.",
-  feature: "Resource recovery",
-  list: [
-    "Tyre collection",
-    "Primary shredding",
-    "Steel separation",
-    "Fibre separation",
-    "Granulation",
-    "Fine grinding",
-    "Screening & grading",
-    "Quality testing",
-  ],
-};
-
-export const network = {
-  num: 8,
-  title: "Industries",
-  image: { img: "", hint: "Aerial view of the Halol plant", tone: "dark" } as Pic,
-  kicker: ["A circular", "future"],
-  body: "By bringing discarded tyres back into the resource cycle, we support industries looking for reliable recycled rubber solutions.",
-  closing: "Recycled rubber that gives discarded tyres a new life — in roads, surfaces and products across industries.",
-  text: "We aim to reduce waste, promote material recovery and support industries looking for reliable recycled rubber solutions.",
+  // swipeable card next to the process list
   slides: [
-    { img: "", hint: "Panorama — plant yard", tone: "sky" },
-    { img: "", hint: "Panorama — processing line", tone: "warm" },
-    { img: "", hint: "Panorama — finished material bags", tone: "steel" },
-  ] as Pic[],
-};
-
-export const partners = {
-  num: 9,
-  title: "Our partners",
-  kicker: "Supporting your success",
-  cards: [
-    { label: "Raw materials", name: "PARTNER ONE" },
-    { label: "Logistics", name: "PARTNER TWO" },
-    { label: "Distribution", name: "PARTNER THREE" },
+    { caption: "Resource recovery", image: { img: "", hint: "Panorama — plant yard", tone: "sky" } as Pic },
+    { caption: "Processing line", image: { img: "", hint: "Panorama — processing line", tone: "warm" } as Pic },
+    { caption: "Finished material", image: { img: "", hint: "Panorama — finished material bags", tone: "steel" } as Pic },
   ],
 };
 
@@ -265,5 +211,4 @@ export const menu = [
   { num: 1, label: "About", target: "#about" },
   { num: 2, label: "Vision", target: "#products" },
   { num: 3, label: "Technology", target: "#technology" },
-  { num: 4, label: "Industries", target: "#network" },
 ];

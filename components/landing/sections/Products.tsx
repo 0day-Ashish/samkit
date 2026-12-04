@@ -1,17 +1,18 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { comfort, products, quality, rnd } from "../content";
+import { comfort, products, rnd } from "../content";
 import { gsap, u } from "../scroll";
-import { Arrow, Dot, Icon, Lines, Panel, Ph, Plus, useHeaderTheme, useScene } from "../ui";
+import { Dot, Icon, Lines, Panel, Ph, Plus, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 
 /** Title panel used by every chapter: image zooms out, notched panel rises */
-function titleIn(tl: gsap.core.Timeline, q: (s: string) => Element[], bg: string, panel: string) {
-  tl.fromTo(q(bg), { scale: 1.22 }, { scale: 1, duration: 0.16 }, 0)
-    .fromTo(q(panel), { y: () => vh() * 0.62 }, { y: 0, duration: 0.11, ease: "power2.out" }, 0.02)
-    .fromTo(q(`${panel} .chap__in`), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.06, stagger: 0.012 }, 0.08);
+/** k stretches the timings for shorter sections, so the motion covers the same scroll distance */
+function titleIn(tl: gsap.core.Timeline, q: (s: string) => Element[], bg: string, panel: string, k = 1) {
+  tl.fromTo(q(bg), { scale: 1.22 }, { scale: 1, duration: 0.16 * k }, 0)
+    .fromTo(q(panel), { y: () => vh() * 0.62 }, { y: 0, duration: 0.11 * k, ease: "power2.out" }, 0.02 * k)
+    .fromTo(q(`${panel} .chap__in`), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.06 * k, stagger: 0.012 * k }, 0.08 * k);
 }
 
 function reveal(tl: gsap.core.Timeline, q: (s: string) => Element[], layer: string, at: number, d = 0.1) {
@@ -23,8 +24,9 @@ function reveal(tl: gsap.core.Timeline, q: (s: string) => Element[], layer: stri
   );
 }
 
+/** slides an element up from fully below the screen (so no edge peeks in before it rises) */
 function rise(tl: gsap.core.Timeline, q: (s: string) => Element[], el: string, at: number, d = 0.08) {
-  tl.fromTo(q(el), { y: () => vh() * 0.6 }, { y: 0, duration: d, ease: "power2.out" }, at);
+  tl.fromTo(q(el), { y: () => vh() }, { y: 0, duration: d, ease: "power2.out" }, at);
 }
 
 /** Navy / white chapter panel with big title, number dot, kicker and body */
@@ -69,34 +71,20 @@ export function Products() {
   useScene(
     ref,
     (tl, q) => {
-      titleIn(tl, q, ".prod__bg", ".prod__chap");
-      reveal(tl, q, ".prod__l2", 0.26);
-      rise(tl, q, ".prod__card", 0.36);
-      reveal(tl, q, ".prod__l3", 0.56);
-      rise(tl, q, ".prod__quote", 0.66, 0.1);
-      tl.fromTo(q(".prod__quote .quote__in"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06, stagger: 0.015 }, 0.72);
+      // section is 480vh (was 680vh with a middle image stage); k keeps the same scroll pace
+      const k = 680 / 480;
+      titleIn(tl, q, ".prod__bg", ".prod__chap", k);
+      reveal(tl, q, ".prod__l3", 0.26 * k, 0.1 * k);
+      rise(tl, q, ".prod__quote", 0.36 * k, 0.1 * k);
+      tl.fromTo(q(".prod__quote .quote__in"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 * k, stagger: 0.015 * k }, 0.42 * k);
     },
-    [0.18, 0.47, 0.86],
+    [0.18 * (680 / 480), 0.56 * (680 / 480)],
   );
   return (
     <section className="prod scene under" ref={ref} id="products" data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={products.image} className="prod__bg fill" />
         <Chapter title={products.title} num={products.num} kicker={products.kicker} body={products.body} theme="dark" side="left" tab={924} className="prod__chap" />
-        <div className="prod__l2 fill">
-          <Ph pic={products.second.image} className="fill" />
-        </div>
-        <div className="prod__card smallcard">
-          <p className="t-small">{products.second.text}</p>
-          <div className="smallcard__arrows">
-            <button aria-label="Previous">
-              <Arrow dir="left" />
-            </button>
-            <button aria-label="Next">
-              <Arrow />
-            </button>
-          </div>
-        </div>
         <div className="prod__l3 fill">
           <Ph pic={products.quote.image} className="fill" />
         </div>
@@ -207,48 +195,6 @@ export function RndMore() {
             <Ph pic={g} />
           </div>
         ))}
-      </div>
-    </section>
-  );
-}
-
-/* =========================================================================
-   QUALITY (offices)
-   ========================================================================= */
-
-export function Quality() {
-  const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
-  useScene(
-    ref,
-    (tl, q) => {
-      titleIn(tl, q, ".qual__bg", ".qual__chap");
-      reveal(tl, q, ".qual__l2", 0.36);
-      rise(tl, q, ".qual__card", 0.46);
-    },
-    [0.18, 0.72],
-  );
-  return (
-    <section className="qual scene under" ref={ref} id="quality" data-theme="dark">
-      <div className="scene__sticky">
-        <Ph pic={quality.image} className="qual__bg fill" />
-        <Chapter title={quality.title} num={quality.num} kicker={quality.kicker} body={quality.body} theme="dark" side="left" tab={690} className="qual__chap" />
-        <div className="qual__l2 fill">
-          <Ph pic={quality.second} className="fill" />
-        </div>
-        <div className="qual__card smallcard">
-          <p className="t-small">
-            <Lines lines={quality.secondLabel} />
-          </p>
-          <div className="smallcard__arrows">
-            <button aria-label="Previous">
-              <Arrow dir="left" />
-            </button>
-            <button aria-label="Next">
-              <Arrow />
-            </button>
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -5,6 +5,9 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones: the address bar showing/hiding fires resize events — don't re-measure
+// every scene for that (it causes jumps mid-scroll).
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** The easing used on every transition of the reference site. */
 export const EASE = "cubic-bezier(.7,0,.3,1)";
@@ -53,8 +56,14 @@ export function initScroll() {
   lenis = new Lenis({
     lerp: 0.1,
     wheelMultiplier: 1,
-    touchMultiplier: 1.4,
     smoothWheel: true,
+    // Phones: run touch scrolling through Lenis too, so the scrubbed scenes and
+    // the page move in the same frame (native touch scroll runs on another
+    // thread and the animations visibly trail it).
+    syncTouch: true,
+    syncTouchLerp: 0.09,
+    touchInertiaExponent: 1.6,
+    touchMultiplier: 1,
     virtualScroll: (data) => {
       if (!lenis) return true;
       const f = wellFactor(lenis.targetScroll);

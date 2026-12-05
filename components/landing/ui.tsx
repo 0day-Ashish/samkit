@@ -68,9 +68,16 @@ export function Panel({
       el.style.setProperty("--tab", `${Math.max(basePx, need)}px`);
     };
     apply();
-    window.addEventListener("resize", apply);
+    // only re-fit when the width changes (phones fire height-only resizes while scrolling)
+    let w = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      apply();
+    };
+    window.addEventListener("resize", onResize);
     document.fonts?.ready.then(apply);
-    return () => window.removeEventListener("resize", apply);
+    return () => window.removeEventListener("resize", onResize);
   }, [fit, tab, ref]);
   return (
     <div

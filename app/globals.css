@@ -333,6 +333,7 @@ a {
   height: 100vh;
   height: 100lvh;
   overflow: hidden;
+  contain: layout paint;
 }
 .under {
   margin-top: -100vh;

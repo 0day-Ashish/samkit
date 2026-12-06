@@ -36,8 +36,6 @@ export const preloader: Pic = {
 export const hero = {
   image: { img: "", hint: "Hero — Halol plant exterior at dusk, tall (portrait crop works best)", tone: "sky" } as Pic,
   tagline: ["Giving tyres a new life.", "Powering a circular future."],
-  badgeLabel: "Carbon",
-  badgeValue: "Loop",
   info: "Tyre recycling manufacturer based in Halol, India. Turning end-of-life tyres into valuable raw materials.",
 };
 
@@ -66,18 +64,21 @@ export const location = {
       text: "Finely ground recycled rubber for compounding and new rubber products.",
       image: { img: "", hint: "Rubber powder close-up", tone: "dark" } as Pic,
       icon: "stack",
+      product: "/products/rubber-powder.webp",
     },
     {
       title: ["Crumb", "rubber"],
       text: "Graded crumb rubber recovered from end-of-life tyres.",
       image: { img: "", hint: "Crumb rubber close-up", tone: "steel" } as Pic,
       icon: "rollers",
+      product: "/products/crumb-rubber.webp",
     },
     {
       title: ["Rubber", "granules"],
       text: "Clean, sized granules for surfaces, flooring and moulded products.",
       image: { img: "", hint: "Rubber granules close-up", tone: "warm" } as Pic,
       icon: "tyre",
+      product: "/products/rubber-granules.webp",
     },
   ],
 };

@@ -20,13 +20,12 @@ export function Hero({ ready }: { ready: boolean }) {
       tl.fromTo(q(".hero__band"), { height: () => 212 * u() }, { height: 0, duration: 0.3, ease: "power1.inOut" }, 0)
         .fromTo(q(".hero__block"), { height: () => 312 * u() }, { height: () => 50 * u(), duration: 0.3, ease: "power1.inOut" }, 0)
         .fromTo(q(".hero__tagline"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: () => -40 * u(), duration: 0.12 }, 0.03)
-        .fromTo(q(".hero__badge"), { autoAlpha: 0, y: () => 60 * u() }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.12)
         .fromTo(q(".hero__info"), { autoAlpha: 0, y: () => 40 * u() }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.15)
         .fromTo(q(".hero__img"), { scale: 1.08, y: 0 }, { scale: 1, y: () => -0.06 * window.innerHeight, duration: 0.3 }, 0)
         .to(q(".hero__block"), { xPercent: -101, duration: 0.1, ease: "power2.in" }, 0.3)
         .to(q(".hero__img"), { y: imgTravel, duration: 0.7 }, 0.3)
-        .to(q(".hero__badge, .hero__info"), { y: () => -0.55 * window.innerHeight, duration: 0.7 }, 0.3)
-        .to(q(".hero__badge, .hero__info"), { autoAlpha: 0, duration: 0.15 }, 0.7);
+        .to(q(".hero__info"), { y: () => -0.55 * window.innerHeight, duration: 0.7 }, 0.3)
+        .to(q(".hero__info"), { autoAlpha: 0, duration: 0.15 }, 0.7);
     },
     [0.3],
   );
@@ -80,10 +79,6 @@ export function Hero({ ready }: { ready: boolean }) {
       <h1 className="sr-only">{hero.tagline.join(" ")}</h1>
       <div className="scene__sticky">
         <Ph pic={hero.image} className="hero__img" />
-        <div className="hero__badge">
-          <span className="t-small">{hero.badgeLabel}</span>
-          <b>{hero.badgeValue}</b>
-        </div>
         <p className="hero__info t-small">{hero.info}</p>
         <p className="hero__tagline t-lead">
           <Lines lines={hero.tagline} />

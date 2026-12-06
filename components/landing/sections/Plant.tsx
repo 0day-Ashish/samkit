@@ -37,7 +37,14 @@ export function Location() {
         .fromTo(
           q(".loc__panel"),
           { left: () => 20 * u(), top: () => 0.4 * vh(), "--tab": () => `${928 * u()}px` },
-          { left: () => 730 * u(), top: () => 0.267 * vh(), "--tab": () => `${452 * u()}px`, duration: 0.1, ease: "power2.inOut" },
+          // phones: the card takes the full width instead of the right-hand column
+          {
+            left: () => (window.innerWidth < 768 ? 20 : 730) * u(),
+            top: () => (window.innerWidth < 768 ? 0.3 : 0.267) * vh(),
+            "--tab": () => `${(window.innerWidth < 768 ? 360 : 452) * u()}px`,
+            duration: 0.1,
+            ease: "power2.inOut",
+          },
           0.22,
         )
         .fromTo(q(".loc__slide[data-i='0']"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.1, ease: "power2.inOut" }, 0.22)
@@ -81,7 +88,8 @@ export function Location() {
                 <p className="t-text loc__ctitle">
                   <Lines lines={c.title} />
                 </p>
-                <Icon name={c.icon} className="loc__icon" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.product} alt={c.title.join(" ")} className="loc__product" draggable={false} decoding="async" />
                 <p className="t-small t-grey loc__ctext">{c.text}</p>
               </div>
             ))}

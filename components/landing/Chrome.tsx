@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BRAND, contact, footer, menu, nav, preloader } from "./content";
-import { getLenis, gsap, scrollToTarget, u } from "./scroll";
-import { Dot, Ph } from "./ui";
+import { BRAND, contact, footer, LEGAL_NAME, menu, nav } from "./content";
+import { getLenis, goTo, gsap, u } from "./scroll";
+import { Dot } from "./ui";
 
 /* =========================================================================
    Brand mark — one fixed element. The preloader and the hero move it around;
@@ -12,9 +13,9 @@ import { Dot, Ph } from "./ui";
 
 export function Brand() {
   return (
-    <a href="#top" className="brand" aria-label={BRAND} onClick={(e) => { e.preventDefault(); scrollToTarget(0); }}>
+    <Link href="/" className="brand" aria-label={LEGAL_NAME} onClick={(e) => { e.preventDefault(); goTo("/"); }}>
       {BRAND}
-    </a>
+    </Link>
   );
 }
 
@@ -121,7 +122,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 
     const intro = gsap.timeline();
     intro
-      .fromTo(q(".pre__bg"), { opacity: 0, scale: 1.18, rotate: -6 }, { opacity: 1, scale: 1, rotate: 0, duration: 2.4, ease: "power2.out" }, 0.15)
+      .to({}, { duration: 2.4 }, 0.15) // paces the counter
       .to(".brand", { opacity: 1, duration: 0.5 }, 0.35);
 
     let state = 0;
@@ -149,8 +150,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 
     const exit = () => {
       const tl = gsap.timeline({ delay: 0.35 });
-      tl.to(q(".pre__bg"), { opacity: 0, scale: 0.94, duration: 0.7, ease: "power2.in" }, 0)
-        .to(pctEl, { opacity: 0, duration: 0.3 }, 0.55)
+      tl.to(pctEl, { opacity: 0, duration: 0.3 }, 0.55)
         .add(morph(shape, cur, heroPts(), { duration: 1.35, ease: "site" }), 0.6)
         .to(".brand", { ...heroBrand(), duration: 1.35, ease: "site" }, 0.6)
         .to(q(".pre__back"), { opacity: 0, duration: 0.9, ease: "power1.inOut" }, 1.85)
@@ -172,9 +172,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   return (
     <div className="pre" ref={root} aria-hidden>
       <div className="pre__back" />
-      <div className="pre__bgwrap">
-        <Ph pic={preloader} className="pre__bg" />
-      </div>
       <div className="pre__shape" />
       <span className="pre__pct t-lead">{pct}%</span>
     </div>
@@ -193,9 +190,9 @@ export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: (
         <i />
       </button>
       <nav className="header__nav">
-        <a href="#plant" className="header__link header__item" onClick={(e) => { e.preventDefault(); scrollToTarget("#plant"); }}>
+        <Link href="/#plant" className="header__link header__item" onClick={(e) => { e.preventDefault(); goTo("/#plant"); }}>
           {nav.primary}
-        </a>
+        </Link>
         <button className="header__link header__item header__contact" onClick={onContact}>
           {nav.contact}
         </button>
@@ -274,7 +271,7 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
                 onClick={(e) => {
                   e.preventDefault();
                   onClose();
-                  setTimeout(() => scrollToTarget(m.target), 500);
+                  setTimeout(() => goTo(m.target), 500);
                 }}
               >
                 <span>{m.label}</span>

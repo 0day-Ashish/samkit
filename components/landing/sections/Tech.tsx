@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { BRAND, contact, footer, LEGAL_NAME, technology } from "../content";
+import { contact, footer, LEGAL_NAME, technology } from "../content";
 import { gsap, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Lines, Panel, Ph, useHeaderTheme, useScene } from "../ui";
 
@@ -142,13 +142,15 @@ export function Footer({ onContact }: { onContact: () => void }) {
       </button>
       <a
         href="#top"
-        className="t-h1 ft__brand"
+        className="ft__brand"
+        aria-label={LEGAL_NAME}
         onClick={(e) => {
           e.preventDefault();
           scrollToTarget(0);
         }}
       >
-        {BRAND}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-on-dark.png" alt={LEGAL_NAME} className="ft__logo" />
       </a>
       <div className="ft__info t-small">
         <address className="ft__address">

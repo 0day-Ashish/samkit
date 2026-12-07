@@ -87,4 +87,18 @@ export function scrollToTarget(target: string | number, immediate = false) {
   lenis.scrollTo(target as string, { duration: immediate ? 0 : 2.2, immediate, easing: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) });
 }
 
+/**
+ * Follow a site link: "/#id" scrolls when already on the homepage, the
+ * current page's own path scrolls to the top, anything else loads the page.
+ */
+export function goTo(target: string) {
+  const here = window.location.pathname;
+  const [path, hash] = target.split("#");
+  if ((path || "/") === here) {
+    scrollToTarget(hash ? `#${hash}` : 0);
+    return;
+  }
+  window.location.href = target;
+}
+
 export { gsap, ScrollTrigger };

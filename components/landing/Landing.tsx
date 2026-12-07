@@ -2,14 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Brand, Contact, Cookie, Header, Menu, Preloader } from "./Chrome";
-import { initScroll, ScrollTrigger } from "./scroll";
+import { pages } from "./content";
+import { initScroll, ScrollTrigger, scrollToTarget } from "./scroll";
 import { Hero, Idea } from "./sections/Intro";
-import { Applications, Closer, Location, MapScene, Plan } from "./sections/Plant";
+import { PageHead } from "./sections/Page";
+import { Applications, Closer, Location, Plan } from "./sections/Plant";
 import { Comfort, Products, Rnd, RndMore } from "./sections/Products";
 import { Footer, TechMore, Technology } from "./sections/Tech";
 
-export default function Landing() {
-  const [ready, setReady] = useState(false);
+export type PageId = "home" | "about" | "technology";
+
+/**
+ * The site shell (header, menu, contact panel, smooth scroll, footer) around
+ * one page's sections. The homepage is the short tour — intro, products,
+ * industries, vision, contacts; the deeper material lives on /about and
+ * /technology. Only the homepage plays the preloader.
+ */
+export default function Landing({ page = "home" }: { page?: PageId }) {
+  const home = page === "home";
+  const [ready, setReady] = useState(!home);
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
@@ -28,9 +39,15 @@ export default function Landing() {
     const lenis = initScroll();
     lenis.start();
     ScrollTrigger.refresh();
+    // arriving from another page with a section in the URL (e.g. /#products)
+    const hash = window.location.hash;
+    const t = hash && document.querySelector(hash) ? setTimeout(() => scrollToTarget(hash), 400) : undefined;
     const onResize = () => ScrollTrigger.refresh();
     window.addEventListener("orientationchange", onResize);
-    return () => window.removeEventListener("orientationchange", onResize);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("orientationchange", onResize);
+    };
   }, [ready]);
 
   const openContact = useCallback(() => setContactOpen(true), []);
@@ -39,23 +56,37 @@ export default function Landing() {
 
   return (
     <>
-      <Preloader onDone={done} />
+      {home && <Preloader onDone={done} />}
       <Header onMenu={() => setMenuOpen(true)} onContact={openContact} />
       <Brand />
       <main className="page">
-        <Hero ready={ready} />
-        <Idea />
-        <Location />
-        <Closer />
-        <MapScene />
-        <Applications />
-        <Plan />
-        <Products />
-        <Rnd />
-        <RndMore />
-        <Comfort />
-        <Technology />
-        <TechMore />
+        {home && (
+          <>
+            <Hero ready={ready} />
+            <Idea />
+            <Location />
+            <Closer />
+            <Applications />
+            <Products />
+            <TechMore />
+          </>
+        )}
+        {page === "about" && (
+          <>
+            <PageHead {...pages.about} />
+            <Rnd />
+            <RndMore />
+            <Comfort />
+          </>
+        )}
+        {page === "technology" && (
+          <>
+            <PageHead {...pages.technology} />
+            <Plan />
+            <Technology />
+            <TechMore />
+          </>
+        )}
       </main>
       <Footer onContact={openContact} />
       <Menu open={menuOpen} onClose={closeMenu} onContact={openContact} />

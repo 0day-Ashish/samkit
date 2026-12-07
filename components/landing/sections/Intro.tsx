@@ -78,7 +78,7 @@ export function Hero({ ready }: { ready: boolean }) {
     <section className="hero scene" ref={ref} id="top" data-theme="dark">
       <h1 className="sr-only">{hero.tagline.join(" ")}</h1>
       <div className="scene__sticky">
-        <Ph pic={hero.image} className="hero__img" />
+        <Ph pic={hero.image} className="hero__img" label={false} />
         <p className="hero__info t-small">{hero.info}</p>
         <p className="hero__tagline t-lead">
           <Lines lines={hero.tagline} />

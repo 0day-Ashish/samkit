@@ -90,14 +90,6 @@ export const closer = {
   text: "We aim to reduce waste, promote material recovery and support industries looking for reliable recycled rubber solutions.",
 };
 
-export const map = {
-  items: [
-    // TODO: confirm distances with the client
-    { value: "40", unit: ["Km to", "Vadodara"], label: "To Vadodara" },
-    { value: "18", unit: ["Km to", "highway"], label: "To national highway" },
-  ],
-};
-
 export const applications = {
   label: ["Recycled rubber for", "the industries of tomorrow"],
   slides: [
@@ -117,7 +109,7 @@ export const applications = {
 };
 
 export const plan = {
-  num: 3,
+  num: 1,
   label: "Our Halol facility",
   title: ["Built for", "the future"],
   model: { img: "", hint: "3D model — Halol plant, white/clay render", tone: "light" } as Pic,
@@ -125,7 +117,7 @@ export const plan = {
 };
 
 export const products = {
-  num: 4,
+  num: 3,
   title: "Vision",
   image: { img: "", hint: "Founders at the plant / stacked tyres", tone: "sky" } as Pic,
   kicker: ["Two brothers. One vision.", "A shared commitment to the future."],
@@ -139,7 +131,7 @@ export const products = {
 };
 
 export const rnd = {
-  num: 5,
+  num: 1,
   title: "Values",
   image: { img: "", hint: "Clean plant interior", tone: "light" } as Pic,
   kicker: ["Quality must come", "before profits"],
@@ -186,7 +178,7 @@ export const comfort = {
 };
 
 export const technology = {
-  num: 6,
+  num: 2,
   title: "Technology",
   image: { img: "", hint: "Shredder / granulator close-up", tone: "steel" } as Pic,
   kicker: ["The right", "technology"],
@@ -200,6 +192,20 @@ export const technology = {
   ],
 };
 
+/* opening blocks of the inner pages */
+export const pages = {
+  about: {
+    kicker: "About us",
+    title: ["Two brothers.", "One vision."],
+    text: "Founded in Halol by Samkit Jain and Yash Jain, Twintyre Carbonloop is built on a simple belief: quality must come before profits.",
+  },
+  technology: {
+    kicker: "Technology",
+    title: ["From tyre", "to raw material"],
+    text: "Our Halol facility and the process that turns end-of-life tyres into rubber powder, crumb rubber and granules.",
+  },
+};
+
 export const footer = {
   contact: "Contact",
   year: 2026,
@@ -208,8 +214,9 @@ export const footer = {
   note: "TWINTYRE CARBONLOOP. All information presented on this website is for informational purposes only and under no circumstances constitutes a public offer. Product images may differ from the actual products. Specifications are approximate and subject to change.",
 };
 
+// the site's pages ("/#id" would scroll on the homepage)
 export const menu = [
-  { num: 1, label: "About", target: "#about" },
-  { num: 2, label: "Vision", target: "#products" },
-  { num: 3, label: "Technology", target: "#technology" },
+  { num: 1, label: "Home", target: "/" },
+  { num: 2, label: "About us", target: "/about" },
+  { num: 3, label: "Technology", target: "/technology" },
 ];

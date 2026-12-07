@@ -1007,6 +1007,34 @@ html[data-logo="light"] .brand {
 .prod__l3 {
   clip-path: inset(100% 0 0 0);
 }
+/* Vision, What-we-make and Industries stages: plain white instead of the sky */
+.prod__bg,
+.loc__bg0,
+.loc__slide .ph,
+.app__slide .ph {
+  background: var(--white) !important;
+}
+.prod__bg::before,
+.prod__bg::after,
+.prod__bg .ph__hint,
+.loc__bg0::before,
+.loc__bg0::after,
+.loc__bg0 .ph__hint,
+.loc__slide .ph::before,
+.loc__slide .ph::after,
+.loc__slide .ph__hint,
+.app__slide .ph::before,
+.app__slide .ph::after,
+.app__slide .ph__hint {
+  display: none;
+}
+/* the industry descriptions sit on the white stage */
+.app__texts {
+  color: var(--navy);
+}
+.app__t {
+  text-shadow: none;
+}
 .quote {
   left: var(--pad);
   width: calc(var(--u) * 570);
@@ -1211,7 +1239,7 @@ html[data-logo="light"] .brand {
   z-index: 13;
   background: var(--white);
   color: var(--navy);
-  padding: calc(var(--u) * 180) var(--pad) var(--pad);
+  padding: calc(var(--u) * 180) var(--pad) calc(var(--u) * 160);
 }
 .comfort__text {
   max-width: calc(var(--u) * 1320);
@@ -1270,6 +1298,9 @@ html[data-logo="light"] .brand {
   background: var(--navy);
   color: var(--white);
   padding: 0 var(--pad) calc(var(--u) * 120);
+}
+.tm--flow {
+  margin-top: 0;
 }
 .tm__text {
   margin: 0 0 0 calc(var(--u) * 700);
@@ -2841,8 +2872,8 @@ html[data-logo="light"] .brand {
   z-index: 1;
 }
 .phead .scene__sticky {
-  background: radial-gradient(ellipse at 70% 40%, #1a2150 0%, var(--navy) 65%);
-  color: var(--white);
+  background: var(--white);
+  color: var(--navy);
 }
 .phead__in {
   position: absolute;
@@ -2868,7 +2899,7 @@ html[data-logo="light"] .brand {
 .phead__text {
   margin-top: calc(var(--u) * 40);
   width: calc(var(--u) * 420);
-  color: var(--grey-light);
+  color: var(--grey);
   animation: nf-rise 1s var(--ease) 0.55s both;
 }
 .phead__scroll {

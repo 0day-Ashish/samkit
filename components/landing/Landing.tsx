@@ -77,6 +77,7 @@ export default function Landing({ page = "home" }: { page?: PageId }) {
             <Rnd />
             <RndMore />
             <Comfort />
+            <TechMore flow />
           </>
         )}
         {page === "technology" && (

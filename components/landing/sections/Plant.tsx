@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { applications, closer, location, plan } from "../content";
 import { u } from "../scroll";
-import { Counter, Dot, Icon, Lines, Panel, Ph, Segments, useHeaderTheme, useScene } from "../ui";
+import { Counter, Dot, Icon, Lines, Panel, Ph, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 
@@ -23,7 +23,8 @@ function counterTo(tl: gsap.core.Timeline, q: (s: string) => Element[], scope: s
 
 export function Location() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
+  // white stage behind the navy product card
+  useAutoHeader(ref, [".loc__panel"]);
   const n = location.cards.length;
 
   useScene(
@@ -153,7 +154,8 @@ export function Closer() {
 
 export function Applications() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
+  // white stage behind the navy card
+  useAutoHeader(ref, [".app__card"]);
   const n = applications.slides.length;
   useScene(
     ref,

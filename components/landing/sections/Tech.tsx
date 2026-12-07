@@ -106,7 +106,8 @@ function CardSwipe() {
   );
 }
 
-export function TechMore() {
+/** `flow`: placed after a normal (non-pinned) section, so it must not slide up over it */
+export function TechMore({ flow = false }: { flow?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useHeaderTheme(ref, "dark");
   useLayoutEffect(() => {
@@ -119,7 +120,7 @@ export function TechMore() {
     return () => ctx.revert();
   }, []);
   return (
-    <section className="tm" ref={ref} data-theme="dark">
+    <section className={`tm${flow ? " tm--flow" : ""}`} ref={ref} data-theme="dark">
       <p className="t-small t-grey tm__text">{technology.text}</p>
       <div className="tm__row">
         <CardSwipe />

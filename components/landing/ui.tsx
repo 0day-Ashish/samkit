@@ -189,6 +189,61 @@ export function setHeader(theme: "dark" | "light") {
   document.documentElement.dataset.logo = theme;
 }
 
+/**
+ * For sections whose stage mixes white backgrounds with navy panels and photo
+ * layers: while the section is under the header, pick the header/logo colour
+ * from whatever is actually under the logo. `dark` lists selectors that need
+ * the light-on-dark header; anything else inside the section counts as white.
+ */
+export function useAutoHeader(ref: RefObject<HTMLElement | null>, dark: string[], light: string[] = []) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const pick = (): "dark" | "light" | null => {
+      const x = Math.min(220, window.innerWidth * 0.3);
+      for (const e of document.elementsFromPoint(x, 30)) {
+        if (e.closest(".brand, .header, .cookie, .cp")) continue; // fixed chrome
+        if (!el.contains(e)) {
+          // the next section is sliding over: use its own header colour
+          const t = e.closest<HTMLElement>("[data-theme]")?.dataset.theme;
+          return t === "dark" || t === "light" ? t : null;
+        }
+        if (light.some((s) => e.closest(s))) return "light";
+        if (dark.some((s) => e.closest(s))) return "dark";
+        return "light";
+      }
+      return null;
+    };
+    const apply = () => {
+      const t = pick();
+      if (t && document.documentElement.dataset.logo !== t) setHeader(t);
+    };
+    // scenes ease toward the scroll position, so layers keep moving after the
+    // last scroll event: re-check every few frames while the section is active
+    let n = 0;
+    const tick = () => {
+      if (++n % 4 === 0) apply();
+    };
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top 30px",
+      end: "bottom 30px",
+      onUpdate: apply,
+      onToggle: (s) => {
+        if (s.isActive) {
+          apply();
+          gsap.ticker.add(tick);
+        } else gsap.ticker.remove(tick);
+      },
+    });
+    return () => {
+      st.kill();
+      gsap.ticker.remove(tick);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref]);
+}
+
 /* ---------- line icons (stroke art, replace freely) ---------- */
 
 export function Icon({ name, className = "" }: { name: string; className?: string }) {

@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { comfort, products, rnd } from "../content";
-import { gsap, ScrollTrigger, u } from "../scroll";
-import { Dot, Icon, Lines, Panel, Ph, Plus, setHeader, useHeaderTheme, useScene } from "../ui";
+import { gsap, u } from "../scroll";
+import { Dot, Icon, Lines, Panel, Ph, Plus, useAutoHeader, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 
@@ -67,7 +67,8 @@ function Chapter({
 
 export function Products() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
+  // white stage, navy panel, photo layer, white quote card
+  useAutoHeader(ref, [".prod__chap", ".prod__l3"], [".prod__quote"]);
   useScene(
     ref,
     (tl, q) => {
@@ -80,37 +81,6 @@ export function Products() {
     },
     [0.18 * (680 / 480), 0.56 * (680 / 480)],
   );
-  // the white quote card slides up under the header as the section leaves:
-  // switch the logo/header to their dark-on-light version while it's behind them
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const card = el?.querySelector<HTMLElement>(".prod__quote");
-    if (!el || !card) return;
-    let over = false;
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top top",
-      end: "bottom top",
-      // leaving fast can skip the last update: hand the header back to dark
-      onLeave: () => {
-        if (over) setHeader("dark");
-        over = false;
-      },
-      onLeaveBack: () => {
-        if (over) setHeader("dark");
-        over = false;
-      },
-      onUpdate: () => {
-        const r = card.getBoundingClientRect();
-        const now = r.top < 72 && r.bottom > 30 && Number(getComputedStyle(card).opacity) > 0.5;
-        if (now !== over) {
-          over = now;
-          setHeader(now ? "light" : "dark");
-        }
-      },
-    });
-    return () => st.kill();
-  }, []);
   return (
     <section className="prod scene under" ref={ref} id="products" data-theme="dark">
       <div className="scene__sticky">

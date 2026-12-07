@@ -5,6 +5,9 @@
    --u is one design pixel, so the whole layout scales with the viewport.
    ========================================================================= */
 :root {
+  /* height of mobile browser chrome (iOS Safari toolbar) overlapping 100vh
+     stages; 0 wherever the two viewport sizes match */
+  --tb: 0px;
   --grain: url("/textures/grain.png");
   --clouds: url("/textures/clouds.webp");
   --u: calc(100vw / 1440);
@@ -99,6 +102,12 @@ a {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+
+@supports (height: 100lvh) {
+  :root {
+    --tb: calc(100lvh - 100svh);
+  }
 }
 
 /* ---------- placeholder / image ---------- */
@@ -558,7 +567,7 @@ html[data-logo="light"] .brand {
 .hero__down {
   position: absolute;
   right: calc(var(--u) * 20);
-  bottom: calc(var(--u) * 20);
+  bottom: calc(calc(var(--u) * 20) + var(--tb));
   width: calc(var(--u) * 20);
   height: calc(var(--u) * 20);
   min-width: 18px;
@@ -692,7 +701,7 @@ html[data-logo="light"] .brand {
   left: calc(var(--u) * 20);
   right: calc(var(--u) * 20);
   top: 40vh;
-  bottom: calc(var(--u) * 20);
+  bottom: calc(calc(var(--u) * 20) + var(--tb));
 }
 .loc__intro > * {
   position: absolute;
@@ -790,7 +799,7 @@ html[data-logo="light"] .brand {
   left: var(--pad);
   right: var(--pad);
   top: calc(100vh * 304 / 900);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + var(--tb));
 }
 .closer__label {
   position: absolute;
@@ -854,7 +863,7 @@ html[data-logo="light"] .brand {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + var(--tb));
 }
 .app__texts {
   position: absolute;
@@ -947,7 +956,7 @@ html[data-logo="light"] .brand {
   left: var(--pad);
   right: var(--pad);
   top: calc(100vh * 380 / 900);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + var(--tb));
 }
 .chap__title {
   position: absolute;
@@ -1002,7 +1011,7 @@ html[data-logo="light"] .brand {
   left: var(--pad);
   width: calc(var(--u) * 570);
   top: calc(100vh * 266 / 900);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + var(--tb));
 }
 .quote__name {
   position: absolute;
@@ -1491,6 +1500,8 @@ html[data-logo="light"] .brand {
 }
 .cp__close {
   position: absolute;
+  /* above the menu list, which covers this corner on phones */
+  z-index: 3;
   right: var(--pad);
   top: var(--pad);
   width: calc(var(--cu) * 40);
@@ -1850,10 +1861,13 @@ html[data-logo="light"] .brand {
     right: var(--pad);
   }
   .app__card,
-  .quote,
-  .tm__card {
+  .quote {
     width: auto;
     right: var(--pad);
+  }
+  /* in normal flow, so no offset: it fills the padded row */
+  .tm__card {
+    width: auto;
   }
   .app__texts {
     left: var(--pad);
@@ -2834,7 +2848,7 @@ html[data-logo="light"] .brand {
   position: absolute;
   left: calc(var(--u) * 140);
   right: var(--pad);
-  bottom: calc(var(--u) * 140);
+  bottom: calc(calc(var(--u) * 140) + var(--tb));
 }
 .phead__kicker {
   margin-bottom: calc(var(--u) * 28);
@@ -2860,7 +2874,7 @@ html[data-logo="light"] .brand {
 .phead__scroll {
   position: absolute;
   right: var(--pad);
-  bottom: calc(var(--u) * 40);
+  bottom: calc(calc(var(--u) * 40) + var(--tb));
   animation: nf-fade 1s var(--ease) 0.8s both;
 }
 @keyframes phead-in {
@@ -2871,7 +2885,7 @@ html[data-logo="light"] .brand {
 @media (max-width: 767px) {
   .phead__in {
     left: var(--pad);
-    bottom: 18vh;
+    bottom: calc(18vh + var(--tb));
   }
   .phead__text {
     width: auto;
@@ -2888,3 +2902,6 @@ html[data-logo="light"] .brand {
   top: var(--pad);
   bottom: auto;
 }
+
+
+

@@ -11,7 +11,7 @@ const main = Albert_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Twintyre Carbonloop — Giving tyres a new life",
+  title: "Twintyre Carbonloop | Giving tyres a new life",
   description:
     "TWINTYRE CARBONLOOP is a tyre recycling manufacturing company in Halol, India, producing rubber powder, crumb rubber and rubber granules.",
 };

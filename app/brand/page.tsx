@@ -4,7 +4,7 @@ import { marks, svgDataUrl, twinLoopVariants } from "@/components/brand/marks";
 import { contact, footer, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
-  title: `Brand assets — ${LEGAL_NAME}`,
+  title: `Brand assets | ${LEGAL_NAME}`,
   description: `Logos, colours, typography and imagery for ${LEGAL_NAME}.`,
   robots: { index: false, follow: false },
 };
@@ -163,7 +163,7 @@ export default function BrandPage() {
 
       <Sec
         n={3}
-        title="Twin Loop — tyre variations"
+        title="Twin Loop: tyre variations"
         lead="Same linked-tyre shape, six tyre treatments: from clean road tread to a full wheel. All stay single-colour, so any of them can print on a bag or a stamp."
       >
         <div className="br-marks">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { applications, closer, location, plan } from "../content";
+import { closer, location, plan } from "../content";
 import { u } from "../scroll";
 import { Counter, Dot, Icon, Lines, Panel, Ph, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
 
@@ -35,11 +35,11 @@ export function Location() {
         .fromTo(q(".loc__intro > *"), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.06, stagger: 0.01 }, 0.08)
         // morph into card
         .to(q(".loc__intro > *"), { autoAlpha: 0, duration: 0.04 }, 0.21)
-        // the intro panel rises a little and becomes the full-width product card
+        // the intro panel rises to just under the header and becomes the full-width product card
         .fromTo(
           q(".loc__panel"),
           { top: () => 0.4 * vh() },
-          { top: () => (window.innerWidth < 768 ? 0.3 : 0.2) * vh(), duration: 0.1, ease: "power2.inOut" },
+          { top: () => (window.innerWidth < 768 ? 0.3 * vh() : Math.max(0.12 * vh(), 76 * u())), duration: 0.1, ease: "power2.inOut" },
           0.22,
         )
         .fromTo(q(".loc__slide[data-i='0']"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.1, ease: "power2.inOut" }, 0.22)
@@ -83,8 +83,14 @@ export function Location() {
                 <p className="t-text loc__ctitle">
                   <Lines lines={c.title} />
                 </p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.product} alt={c.title.join(" ")} className="loc__product" draggable={false} decoding="async" />
+                {/* the product on its own lit stage, with the card's number large and faint behind it */}
+                <div className="loc__stage">
+                  <span className="loc__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.product} alt={c.title.join(" ")} className="loc__product" draggable={false} decoding="async" />
+                </div>
                 <div className="loc__cinfo">
                   <p className="t-small t-grey loc__ctext">{c.text}</p>
                   <dl className="loc__specs">
@@ -147,61 +153,6 @@ export function Closer() {
             ))}
           </p>
         </Panel>
-      </div>
-    </section>
-  );
-}
-
-/* =========================================================================
-   APPLICATIONS (environment) — slides behind a navy card
-   ========================================================================= */
-
-export function Applications() {
-  const ref = useRef<HTMLElement>(null);
-  // white stage behind the navy card
-  useAutoHeader(ref, [".app__card"]);
-  const n = applications.slides.length;
-  useScene(
-    ref,
-    (tl, q) => {
-      tl.fromTo(q(".app__slide[data-i='0'] .ph"), { scale: 1.2 }, { scale: 1, duration: 0.3 }, 0)
-        .fromTo(q(".app__card"), { y: () => vh() * 0.8 }, { y: 0, duration: 0.12, ease: "power2.out" }, 0.02);
-      swap(tl, q, ".app__t", 0, 0.08);
-      tl.fromTo(q(".app__card .segments__fill[data-seg='0']"), { scaleX: 0 }, { scaleX: 1, duration: 0.25 }, 0.1);
-      for (let i = 1; i < n; i++) {
-        const at = 0.06 + i * 0.32;
-        tl.fromTo(q(`.app__slide[data-i='${i}']`), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.1, ease: "power2.inOut" }, at)
-          .fromTo(q(`.app__slide[data-i='${i}'] .ph`), { scale: 1.25 }, { scale: 1, duration: 0.3 }, at);
-        swap(tl, q, ".app__t", i, at);
-        counterTo(tl, q, ".app__card", i, at + 0.03);
-        tl.fromTo(q(`.app__card .segments__fill[data-seg='${i}']`), { scaleX: 0 }, { scaleX: 1, duration: 0.22 }, at + 0.04);
-      }
-    },
-    [0.2, 0.52, 0.86],
-  );
-  return (
-    <section className="app scene under" ref={ref} data-theme="dark">
-      <div className="scene__sticky">
-        {applications.slides.map((s, i) => (
-          <div className="app__slide fill" data-i={i} key={i}>
-            <Ph pic={s.image} className="fill" />
-          </div>
-        ))}
-        <Panel side="right" tab="calc(var(--u) * 420)" step="calc(var(--u) * 26)" className="app__card">
-          <p className="t-small t-grey app__label">
-            <Lines lines={applications.label} />
-          </p>
-          <Segments n={n} className="app__seg" />
-          <Counter n={n} className="app__cnt" />
-        </Panel>
-        <div className="app__texts">
-          {applications.slides.map((s, i) => (
-            <p className="t-small app__t" data-i={i} key={i}>
-              <span className="t-text app__ttitle">{s.title}</span>
-              {s.text}
-            </p>
-          ))}
-        </div>
       </div>
     </section>
   );

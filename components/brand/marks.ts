@@ -38,7 +38,7 @@ function twinLoop(c: string) {
   return svg(
     "6 6 138 88",
     `<defs>${m1}${m2}</defs><circle cx="${A[0]}" cy="${A[1]}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" mask="url(#tl-m1)"/><circle cx="${B[0]}" cy="${B[1]}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" mask="url(#tl-m2)"/>`,
-    "Twintyre Carbonloop — Twin Loop mark",
+    "Twintyre Carbonloop: Twin Loop mark",
   );
 }
 
@@ -127,7 +127,7 @@ function twinLoopVariant(style: TreadStyle, c: string) {
   return svg(
     "6 6 138 88",
     `<defs>${m1}${m2}</defs>${inner}<circle cx="${A[0]}" cy="${A[1]}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" mask="url(#${id}-1)"/><circle cx="${B[0]}" cy="${B[1]}" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" mask="url(#${id}-2)"/>`,
-    `Twintyre Carbonloop — Twin Loop (${style})`,
+    `Twintyre Carbonloop: Twin Loop (${style})`,
   );
 }
 
@@ -154,7 +154,7 @@ function closedLoop(c: string) {
   return svg(
     "4 4 92 92",
     `<defs>${m}</defs><g mask="url(#cl-m)"><path d="${arc(50, 50, r, from, to)}" fill="none" stroke="${c}" stroke-width="${sw}"/></g><path d="M${w1.join(" ")} L${tip.join(" ")} L${w2.join(" ")} Z" fill="${c}"/><circle cx="50" cy="50" r="7" fill="${c}"/>`,
-    "Twintyre Carbonloop — Closed Loop mark",
+    "Twintyre Carbonloop: Closed Loop mark",
   );
 }
 
@@ -175,7 +175,7 @@ function granule(c: string) {
   return svg(
     "4 4 92 92",
     `<defs>${m}</defs><path d="${arc(50, 50, r, 100, 262)}" fill="none" stroke="${c}" stroke-width="${sw}" mask="url(#gr-m)"/>${bits}`,
-    "Twintyre Carbonloop — Granule mark",
+    "Twintyre Carbonloop: Granule mark",
   );
 }
 
@@ -184,7 +184,7 @@ function twinC(c: string) {
   return svg(
     "6 6 88 88",
     `<path d="${arc(50, 50, 37, 42, 318)}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="butt"/><path d="${arc(50, 50, 20, 42, 318)}" fill="none" stroke="${c}" stroke-width="10"/><rect x="72" y="44" width="12" height="12" rx="2" transform="rotate(45 78 50)" fill="${c}"/>`,
-    "Twintyre Carbonloop — Twin C monogram",
+    "Twintyre Carbonloop: Twin C monogram",
   );
 }
 

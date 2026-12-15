@@ -303,9 +303,6 @@ export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: (
         <i />
       </button>
       <nav className="header__nav">
-        <Link href="/#plant" className="header__link header__item" onClick={(e) => { e.preventDefault(); goTo("/#plant"); }}>
-          {nav.primary}
-        </Link>
         <button className="header__link header__item header__contact" onClick={onContact}>
           {nav.contact}
         </button>
@@ -397,7 +394,7 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
           <p className="t-small t-grey mn__contact">
             {contact.people.map((p) => (
               <a key={p.tel} href={`tel:${p.tel}`}>
-                {p.name} — {p.phone}
+                {p.name}: {p.phone}
               </a>
             ))}
             <a href={`mailto:${contact.email}`}>{contact.email}</a>

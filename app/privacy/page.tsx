@@ -3,7 +3,7 @@ import Link from "next/link";
 import { contact, footer, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
-  title: `Privacy policy — ${LEGAL_NAME}`,
+  title: `Privacy policy | ${LEGAL_NAME}`,
   description: `How ${LEGAL_NAME} collects, uses and protects personal data submitted through this website.`,
 };
 

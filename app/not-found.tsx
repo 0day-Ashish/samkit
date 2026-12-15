@@ -3,7 +3,7 @@ import Link from "next/link";
 import { contact, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
-  title: `Page not found — ${LEGAL_NAME}`,
+  title: `Page not found | ${LEGAL_NAME}`,
 };
 
 /* ---- the tyre that becomes the "0" ---- */

@@ -370,8 +370,8 @@ export function Plus() {
   );
 }
 
-export function Arrow({ dir = "right" }: { dir?: "left" | "right" | "down" }) {
-  const r = dir === "left" ? 180 : dir === "down" ? 90 : 0;
+export function Arrow({ dir = "right" }: { dir?: "left" | "right" | "down" | "up" }) {
+  const r = dir === "left" ? 180 : dir === "down" ? 90 : dir === "up" ? -90 : 0;
   return (
     <svg viewBox="0 0 12 12" className="arrow" style={{ transform: `rotate(${r}deg)` }} aria-hidden>
       <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />

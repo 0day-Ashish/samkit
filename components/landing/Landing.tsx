@@ -6,7 +6,7 @@ import { pages } from "./content";
 import { initScroll, ScrollTrigger, scrollToTarget } from "./scroll";
 import { Hero, Idea } from "./sections/Intro";
 import { PageHead } from "./sections/Page";
-import { Applications, Closer, Location, Plan } from "./sections/Plant";
+import { Closer, Location, Plan } from "./sections/Plant";
 import { Comfort, Products, Rnd, RndMore } from "./sections/Products";
 import { Footer, TechMore, Technology } from "./sections/Tech";
 
@@ -66,7 +66,6 @@ export default function Landing({ page = "home" }: { page?: PageId }) {
             <Idea />
             <Location />
             <Closer />
-            <Applications />
             <Products />
             <TechMore />
           </>

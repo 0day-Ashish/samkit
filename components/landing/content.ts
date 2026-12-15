@@ -14,6 +14,9 @@ export const LEGAL_NAME = "TWINTYRE CARBONLOOP";
 export const contact = {
   address: ["722+723/3 GIDC Halol New II,", "Maswad, Halol, Panchmahal,", "Gujarat 389350, India"],
   mapUrl: "https://maps.app.goo.gl/9PHgzx9V72AE5Hd58",
+  // the same pin (22.5725603, 73.5148514) as a Google Maps embed, for the footer's map
+  mapEmbed: "https://www.google.com/maps?q=22.5725603,73.5148514&z=15&output=embed",
+  mapTitle: "Map: the TWINTYRE CARBONLOOP plant in Halol",
   directions: "Get directions",
   email: "info@twintyre.com",
   people: [
@@ -23,42 +26,42 @@ export const contact = {
 };
 
 export const nav = {
-  primary: "What we make",
   contact: "Contact us",
 };
 
 export const preloader: Pic = {
   img: "",
-  hint: "Preloader background — dark 3D render of stacked / shredded tyres",
+  hint: "Preloader background: dark 3D render of stacked / shredded tyres",
   tone: "dark",
 };
 
 export const hero = {
   // stand-in (AI-generated) until the client sends a photo of the Halol plant
-  image: { img: "/images/hero-plant.webp", hint: "Hero — Halol plant exterior at dusk, tall (portrait crop works best)", tone: "sky" } as Pic,
+  image: { img: "/images/hero-plant.webp", hint: "Hero: Halol plant exterior at dusk, tall (portrait crop works best)", tone: "sky" } as Pic,
   tagline: ["Giving tyres a new life.", "Powering a circular future."],
   info: "Tyre recycling manufacturer based in Halol, India. Turning end-of-life tyres into valuable raw materials.",
+  // on the white band, to the right of the logo
+  note: "Rubber powder, crumb rubber and granules, recovered from end-of-life tyres in Halol, Gujarat.",
 };
 
 export const idea = {
   num: 1,
   label: ["A new generation of", "sustainable manufacturing."],
   big: "Twintyre Carbonloop is a tyre recycling manufacturing company based in Halol, India. Founded by two brothers, Samkit Jain and Yash Jain, on a shared vision of creating meaningful industrial value while contributing to a more sustainable environment.",
-  object: { img: "", hint: "3D object — tyre / rubber granules cut-out on transparent background", tone: "dark" } as Pic,
   small:
     "We believe that end-of-life tyres should not simply become waste. With the right technology, responsible processes and a commitment to resource recovery, they can be transformed into valuable raw materials for various industries.",
   images: [
-    { img: "", hint: "Close-up — end-of-life tyres", tone: "steel" },
-    { img: "", hint: "Close-up — crumb rubber", tone: "dark" },
+    { img: "", hint: "Close-up: end-of-life tyres", tone: "steel" },
+    { img: "", hint: "Close-up: crumb rubber", tone: "dark" },
   ] as Pic[],
 };
 
 export const location = {
   num: 2,
   title: "What we make",
-  image: { img: "", hint: "Plant exterior / tyre stockpile — daylight", tone: "sky" } as Pic,
+  image: { img: "", hint: "Plant exterior / tyre stockpile: daylight", tone: "sky" } as Pic,
   kicker: ["From discarded tyres", "to recycled rubber"],
-  body: "Our focus is on processing discarded tyres into different forms of recycled rubber — dependable raw materials for industries looking for reliable recycled rubber solutions.",
+  body: "Our focus is on processing discarded tyres into different forms of recycled rubber: dependable raw materials for industries looking for reliable recycled rubber solutions.",
   // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades
   cards: [
     {
@@ -98,38 +101,17 @@ export const location = {
 };
 
 export const closer = {
-  image: { img: "", hint: "Tyres in the recycling process — motion blur", tone: "steel" } as Pic,
+  image: { img: "", hint: "Tyres in the recycling process: motion blur", tone: "steel" } as Pic,
   label: ["Bringing discarded tyres", "back into the resource cycle"],
   lead: "Waste is a resource.",
   text: "We aim to reduce waste, promote material recovery and support industries looking for reliable recycled rubber solutions.",
-};
-
-export const applications = {
-  label: ["Recycled rubber for", "the industries of tomorrow"],
-  slides: [
-    {
-      image: { img: "", hint: "Road / asphalt surface", tone: "steel" } as Pic,
-      title: "Roads & bitumen",
-      text: "Crumb rubber for road construction and rubber-modified bitumen — giving tyres a second life on the road.",
-    },
-    {
-      image: { img: "", hint: "Sports track / playground surface", tone: "sky" } as Pic,
-      title: "Sports & play surfaces",
-      text: "Rubber granules for sports surfaces, playgrounds and safety flooring.",
-    },
-    {
-      image: { img: "", hint: "Moulded rubber products", tone: "warm" } as Pic,
-      title: "Rubber goods",
-      text: "Rubber powder for compounding, moulded products, mats and new rubber goods.",
-    },
-  ],
 };
 
 export const plan = {
   num: 1,
   label: "Our Halol facility",
   title: ["Built for", "the future"],
-  model: { img: "", hint: "3D model — Halol plant, white/clay render", tone: "light" } as Pic,
+  model: { img: "", hint: "3D model: Halol plant, white/clay render", tone: "light" } as Pic,
   button: "See the facility",
 };
 
@@ -157,10 +139,10 @@ export const rnd = {
   kicker: ["Quality must come", "before profits"],
   body: "We see financial success not as the primary objective, but as a natural outcome of doing things right.",
   objects: [
-    { img: "", hint: "Object — tyre slice", tone: "dark" },
-    { img: "", hint: "Object — rubber block", tone: "light" },
-    { img: "", hint: "Object — steel wire", tone: "steel" },
-    { img: "", hint: "Object — granule", tone: "warm" },
+    { img: "", hint: "Object: tyre slice", tone: "dark" },
+    { img: "", hint: "Object: rubber block", tone: "light" },
+    { img: "", hint: "Object: steel wire", tone: "steel" },
+    { img: "", hint: "Object: granule", tone: "warm" },
   ] as Pic[],
   objectsText: "With the right technology and responsible processes, every discarded tyre becomes a valuable raw material.",
   bigTitle: "Quality before profit",
@@ -174,15 +156,15 @@ export const rnd = {
     { label: ["Shared", "vision"], value: "1" },
   ],
   gallery: [
-    { img: "", hint: "Gallery — plant", tone: "light" },
-    { img: "", hint: "Gallery — machinery", tone: "steel" },
-    { img: "", hint: "Gallery — team", tone: "warm" },
+    { img: "", hint: "Gallery: plant", tone: "light" },
+    { img: "", hint: "Gallery: machinery", tone: "steel" },
+    { img: "", hint: "Gallery: team", tone: "warm" },
   ] as Pic[],
 };
 
 export const comfort = {
   lead: "Turning an environmental challenge into an industrial opportunity.",
-  text: " Our true ambition goes beyond building a successful business — it is to create meaningful employment, contribute to industrial growth and strengthen the economy.",
+  text: " Our true ambition goes beyond building a successful business. It is to create meaningful employment, contribute to industrial growth and strengthen the economy.",
   cards: [
     {
       title: ["Quality first"],
@@ -206,9 +188,10 @@ export const technology = {
   text: "Discarded tyres are shredded, the steel and fibre are separated, and the rubber is granulated and ground into powder, crumb and granules of consistent size and quality.",
   // swipeable card next to the process list
   slides: [
-    { caption: "Resource recovery", image: { img: "", hint: "Panorama — plant yard", tone: "sky" } as Pic },
-    { caption: "Processing line", image: { img: "", hint: "Panorama — processing line", tone: "warm" } as Pic },
-    { caption: "Finished material", image: { img: "", hint: "Panorama — finished material bags", tone: "steel" } as Pic },
+    // stand-ins (AI-generated) until the client sends photos of its own plant
+    { caption: "Resource recovery", image: { img: "/images/tech-yard.webp", hint: "Panorama: plant yard", tone: "sky" } as Pic },
+    { caption: "Processing line", image: { img: "/images/tech-line.webp", hint: "Panorama: processing line", tone: "warm" } as Pic },
+    { caption: "Finished material", image: { img: "/images/tech-bags.webp", hint: "Panorama: finished material bags", tone: "steel" } as Pic },
   ],
 };
 
@@ -227,7 +210,14 @@ export const pages = {
 };
 
 export const footer = {
-  contact: "Contact",
+  headline: ["Looking for", "recycled rubber?"],
+  contact: "Let's talk",
+  top: "Back to top",
+  // column labels; the links come from `menu`, the product cards and `contact`
+  explore: "Explore",
+  products: "Products",
+  visit: "Visit us",
+  talk: "Talk to us",
   year: 2026,
   privacy: "Privacy policy",
   credit: "Website by arddev",

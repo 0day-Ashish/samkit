@@ -1,8 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { contact, footer, LEGAL_NAME, technology } from "../content";
-import { gsap, scrollToTarget, u } from "../scroll";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { contact, footer, LEGAL_NAME, location, menu, nav, technology } from "../content";
+import { goTo, gsap, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Lines, Panel, Ph, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
@@ -135,48 +136,118 @@ export function TechMore({ flow = false }: { flow?: boolean }) {
 
 export function Footer({ onContact }: { onContact: () => void }) {
   const ref = useRef<HTMLElement>(null);
+  const [mapOn, setMapOn] = useState(false);
   useHeaderTheme(ref, "dark");
+  // the columns come in once they are on screen; watched by an IntersectionObserver
+  // rather than pre-measured scroll positions, so they always show (the hidden state is set here too)
+  useEffect(() => {
+    const el = ref.current!;
+    el.classList.add("ft--anim");
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }),
+      { threshold: 0.2 },
+    );
+    el.querySelectorAll(".ft__cols").forEach((t) => io.observe(t));
+    return () => {
+      io.disconnect();
+      el.classList.remove("ft--anim");
+    };
+  }, []);
+  const go = (target: string) => (e: MouseEvent) => {
+    e.preventDefault();
+    goTo(target);
+  };
   return (
     <footer className="ft" ref={ref} data-theme="dark">
-      <button className="btn-white ft__contact" onClick={onContact}>
-        {footer.contact}
-      </button>
-      <a
-        href="#top"
-        className="ft__brand"
-        aria-label={LEGAL_NAME}
-        onClick={(e) => {
-          e.preventDefault();
-          scrollToTarget(0);
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-on-dark.png" alt={LEGAL_NAME} className="ft__logo" />
-      </a>
-      <div className="ft__info t-small">
-        <address className="ft__address">
-          <Lines lines={contact.address} />
-          <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="ft__link">
-            {contact.directions} <Arrow />
-          </a>
-        </address>
-        <ul className="ft__people">
-          {contact.people.map((p) => (
-            <li key={p.tel}>
-              <span className="t-grey">{p.name}</span>
-              <a href={`tel:${p.tel}`} className="ft__link">
-                {p.phone}
+      <div className="ft__top">
+        <div className="ft__lead">
+          <p className="ft__headline">
+            <Lines lines={footer.headline} />
+          </p>
+          <div className="ft__actions">
+            <button className="btn-white ft__contact" onClick={onContact}>
+              {footer.contact}
+            </button>
+            <button className="roundbtn roundbtn--ghost ft__totop" aria-label={footer.top} onClick={() => scrollToTarget(0)}>
+              <Arrow dir="up" />
+            </button>
+          </div>
+          <Link href="/" className="ft__brand" aria-label={LEGAL_NAME} onClick={go("/")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-on-dark.png" alt={LEGAL_NAME} className="ft__logo" />
+          </Link>
+        </div>
+        {/* the map takes the wheel only once clicked, so scrolling past it still scrolls the page */}
+        <div className={`ft__map${mapOn ? " is-on" : ""}`} onClick={() => setMapOn(true)} onMouseLeave={() => setMapOn(false)}>
+          <iframe src={contact.mapEmbed} title={contact.mapTitle} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        </div>
+      </div>
+
+      <div className="ft__cols">
+        <nav className="ft__col" aria-label={footer.explore}>
+          <p className="t-small t-grey ft__label">{footer.explore}</p>
+          <ul className="ft__list">
+            {menu.map((m) => (
+              <li key={m.num}>
+                <Link href={m.target} className="ft__nav" onClick={go(m.target)}>
+                  {m.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <button className="ft__nav" onClick={onContact}>
+                {nav.contact}
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div className="ft__col">
+          <p className="t-small t-grey ft__label">{footer.products}</p>
+          <ul className="ft__list">
+            {location.cards.map((c) => (
+              <li key={c.title.join(" ")}>
+                <Link href="/#plant" className="ft__nav" onClick={go("/#plant")}>
+                  {c.title.join(" ")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="ft__col">
+          <p className="t-small t-grey ft__label">{footer.visit}</p>
+          <address className="ft__address ft__info">
+            <Lines lines={contact.address} />
+            <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="ft__link">
+              {contact.directions} <Arrow />
+            </a>
+          </address>
+        </div>
+        <div className="ft__col">
+          <p className="t-small t-grey ft__label">{footer.talk}</p>
+          <ul className="ft__people ft__info">
+            {contact.people.map((p) => (
+              <li key={p.tel}>
+                <span className="t-grey">{p.name}</span>
+                <a href={`tel:${p.tel}`} className="ft__link">
+                  {p.phone}
+                </a>
+              </li>
+            ))}
+            <li>
+              <span className="t-grey">Email</span>
+              <a href={`mailto:${contact.email}`} className="ft__link">
+                {contact.email}
               </a>
             </li>
-          ))}
-          <li>
-            <span className="t-grey">Email</span>
-            <a href={`mailto:${contact.email}`} className="ft__link">
-              {contact.email}
-            </a>
-          </li>
-        </ul>
+          </ul>
+        </div>
       </div>
+
       <div className="ft__row t-small">
         <span>
           © {footer.year}. {LEGAL_NAME}

@@ -5,6 +5,7 @@ import { hero, idea } from "../content";
 import { heroBand, heroLogoY } from "../Chrome";
 import { gsap, ScrollTrigger, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Lines, Ph, useHeaderTheme, useScene } from "../ui";
+import { Wheel } from "../Wheel";
 
 /* =========================================================================
    HERO — white band + logo block collapse into the header, image pans up
@@ -19,7 +20,7 @@ export function Hero({ ready }: { ready: boolean }) {
       const imgTravel = () => -(q(".hero__img")[0] as HTMLElement).offsetHeight + window.innerHeight;
       // the band shrinks to the header row's height (as .brand's CSS sets it), so the lettering stays on white
       tl.fromTo(q(".hero__block"), { height: () => heroBand() }, { height: () => Math.max(44, 50 * u()), duration: 0.3, ease: "power1.inOut" }, 0)
-        .fromTo(q(".hero__down"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0)
+        .fromTo(q(".hero__down, .hero__note"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0)
         .fromTo(q(".hero__tagline"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: () => -40 * u(), duration: 0.12 }, 0.03)
         .fromTo(q(".hero__info"), { autoAlpha: 0, y: () => 40 * u() }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.15)
         .fromTo(q(".hero__img"), { scale: 1.08, y: 0 }, { scale: 1, y: () => -0.06 * window.innerHeight, duration: 0.3 }, 0)
@@ -93,6 +94,7 @@ export function Hero({ ready }: { ready: boolean }) {
           <Lines lines={hero.tagline} />
         </p>
         <div className="hero__block">
+          <p className="t-small hero__note">{hero.note}</p>
           <button className="hero__down" aria-label="Scroll down" onClick={() => scrollToTarget("#about")}>
             <Arrow dir="down" />
           </button>
@@ -103,23 +105,18 @@ export function Hero({ ready }: { ready: boolean }) {
 }
 
 /* =========================================================================
-   IDEA — notched navy panel slides over the hero; big statement + 3D object
+   IDEA — notched navy panel slides over the hero; big statement + a 3D tyre rolling behind it
    ========================================================================= */
 
 export function Idea() {
   const ref = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   useHeaderTheme(ref, "dark");
 
   useLayoutEffect(() => {
     const el = ref.current!;
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(el);
-      gsap.fromTo(
-        q(".idea__obj"),
-        { rotate: -14, scale: 0.86, yPercent: 8 },
-        { rotate: 22, scale: 1.08, yPercent: -10, ease: "none", scrollTrigger: { trigger: q(".idea__body")[0], start: "top bottom", end: "bottom top", scrub: true } },
-      );
-      gsap.fromTo(q(".idea__obj"), { autoAlpha: 0.0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger: q(".idea__body")[0], start: "top 80%", end: "top 20%", scrub: true } });
       q(".idea__line").forEach((line) => {
         gsap.fromTo(line, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: "none", scrollTrigger: { trigger: line, start: "top 98%", end: "top 70%", scrub: true } });
       });
@@ -151,12 +148,11 @@ export function Idea() {
         </p>
         <Dot n={idea.num} className="idea__dot" />
       </div>
-      <div className="idea__body">
+      <div className="idea__body" ref={body}>
         <div className="idea__objwrap">
+          {/* held on screen (sticky, 18vh to 90vh) while the statement scrolls by: the wheel crosses it in that time */}
           <div className="idea__objsticky">
-            <div className="idea__obj">
-              <Ph pic={idea.object} className="idea__objimg" />
-            </div>
+            <Wheel trigger={body} start="top 18%" end="bottom 90%" className="idea__wheel" />
           </div>
         </div>
         <p className="t-h3 idea__big">

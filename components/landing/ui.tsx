@@ -199,12 +199,14 @@ export function useAutoHeader(ref: RefObject<HTMLElement | null>, dark: string[]
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    el.dataset.autoHeader = "";
     const pick = (): "dark" | "light" | null => {
       const x = Math.min(220, window.innerWidth * 0.3);
       for (const e of document.elementsFromPoint(x, 30)) {
         if (e.closest(".brand, .header, .cookie, .cp")) continue; // fixed chrome
         if (!el.contains(e)) {
-          // the next section is sliding over: use its own header colour
+          // the next section is sliding over: if it picks its own colour, leave it to it; otherwise use its colour
+          if (e.closest("[data-auto-header]")) return null;
           const t = e.closest<HTMLElement>("[data-theme]")?.dataset.theme;
           return t === "dark" || t === "light" ? t : null;
         }
@@ -239,6 +241,7 @@ export function useAutoHeader(ref: RefObject<HTMLElement | null>, dark: string[]
     return () => {
       st.kill();
       gsap.ticker.remove(tick);
+      delete el.dataset.autoHeader;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);

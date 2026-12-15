@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND, contact, footer, LEGAL_NAME } from "@/components/landing/content";
+import { contact, footer, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
   title: `Privacy policy — ${LEGAL_NAME}`,
@@ -147,8 +147,9 @@ export default function PrivacyPage() {
   return (
     <div className="pp">
       <header className="pp__head t-small">
-        <Link href="/" className="pp__brand">
-          {BRAND}
+        <Link href="/" className="pp__brand" aria-label={LEGAL_NAME}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-word-on-dark.png" alt="" width={720} height={159} />
         </Link>
         <Link href="/" className="pp__back">
           Back to site

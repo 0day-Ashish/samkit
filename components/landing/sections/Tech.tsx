@@ -53,7 +53,7 @@ function ChapterScene({
    ========================================================================= */
 
 export function Technology() {
-  return <ChapterScene id="technology" cls="tech" data={technology} theme="dark" tab={540} />;
+  return <ChapterScene id="technology" cls="tech" data={technology} theme="dark" tab={0} />;
 }
 
 // line-art machinery, drawn on scroll

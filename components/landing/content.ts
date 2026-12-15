@@ -8,7 +8,7 @@
 
 export type Pic = { img: string; hint: string; tone?: "dark" | "light" | "warm" | "sky" | "steel" };
 
-export const BRAND = "TWINTYRE";
+export const BRAND = "TWINTYRE CARBONLOOP";
 export const LEGAL_NAME = "TWINTYRE CARBONLOOP";
 
 export const contact = {
@@ -34,7 +34,8 @@ export const preloader: Pic = {
 };
 
 export const hero = {
-  image: { img: "", hint: "Hero — Halol plant exterior at dusk, tall (portrait crop works best)", tone: "sky" } as Pic,
+  // stand-in (AI-generated) until the client sends a photo of the Halol plant
+  image: { img: "/images/hero-plant.webp", hint: "Hero — Halol plant exterior at dusk, tall (portrait crop works best)", tone: "sky" } as Pic,
   tagline: ["Giving tyres a new life.", "Powering a circular future."],
   info: "Tyre recycling manufacturer based in Halol, India. Turning end-of-life tyres into valuable raw materials.",
 };
@@ -58,10 +59,15 @@ export const location = {
   image: { img: "", hint: "Plant exterior / tyre stockpile — daylight", tone: "sky" } as Pic,
   kicker: ["From discarded tyres", "to recycled rubber"],
   body: "Our focus is on processing discarded tyres into different forms of recycled rubber — dependable raw materials for industries looking for reliable recycled rubber solutions.",
+  // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades
   cards: [
     {
       title: ["Rubber", "powder"],
       text: "Finely ground recycled rubber for compounding and new rubber products.",
+      specs: [
+        { label: "Size", value: "30–80 mesh" },
+        { label: "Used for", value: "Compounding, moulded products, mats and new rubber goods" },
+      ],
       image: { img: "", hint: "Rubber powder close-up", tone: "dark" } as Pic,
       icon: "stack",
       product: "/products/rubber-powder.webp",
@@ -69,6 +75,10 @@ export const location = {
     {
       title: ["Crumb", "rubber"],
       text: "Graded crumb rubber recovered from end-of-life tyres.",
+      specs: [
+        { label: "Size", value: "3–8 mm, irregular" },
+        { label: "Used for", value: "Road construction and rubber-modified bitumen" },
+      ],
       image: { img: "", hint: "Crumb rubber close-up", tone: "steel" } as Pic,
       icon: "rollers",
       product: "/products/crumb-rubber.webp",
@@ -76,6 +86,10 @@ export const location = {
     {
       title: ["Rubber", "granules"],
       text: "Clean, sized granules for surfaces, flooring and moulded products.",
+      specs: [
+        { label: "Size", value: "1–3 mm, uniform" },
+        { label: "Used for", value: "Sports surfaces, playgrounds and safety flooring" },
+      ],
       image: { img: "", hint: "Rubber granules close-up", tone: "warm" } as Pic,
       icon: "tyre",
       product: "/products/rubber-granules.webp",
@@ -95,14 +109,17 @@ export const applications = {
   slides: [
     {
       image: { img: "", hint: "Road / asphalt surface", tone: "steel" } as Pic,
+      title: "Roads & bitumen",
       text: "Crumb rubber for road construction and rubber-modified bitumen — giving tyres a second life on the road.",
     },
     {
       image: { img: "", hint: "Sports track / playground surface", tone: "sky" } as Pic,
+      title: "Sports & play surfaces",
       text: "Rubber granules for sports surfaces, playgrounds and safety flooring.",
     },
     {
       image: { img: "", hint: "Moulded rubber products", tone: "warm" } as Pic,
+      title: "Rubber goods",
       text: "Rubber powder for compounding, moulded products, mats and new rubber goods.",
     },
   ],
@@ -127,6 +144,9 @@ export const products = {
     thumb: { img: "", hint: "Founders portrait", tone: "light" } as Pic,
     name: ["Samkit Jain & Yash Jain,", "Founders"],
     cta: ["Word from", "the founders"],
+    // draft built from the founders' own lines elsewhere on the site: to be approved by them
+    text: "We started Twintyre Carbonloop because we believe end-of-life tyres should not simply become waste. With the right technology and responsible processes, every tyre we take in becomes a raw material for another industry. We have always put quality before profits: when you do things right, success follows. Our ambition is to build a progressive manufacturing business in Halol that creates meaningful employment and strengthens the economy.",
+    close: "Close",
   },
 };
 

@@ -2,178 +2,291 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BRAND, contact, footer, LEGAL_NAME, menu, nav } from "./content";
+import { contact, footer, LEGAL_NAME, menu, nav } from "./content";
 import { getLenis, goTo, gsap, u } from "./scroll";
 import { Dot } from "./ui";
 
 /* =========================================================================
-   Brand mark — one fixed element. The preloader and the hero move it around;
-   at rest it is the small header logo.
+   Brand mark: one fixed element, the logo's lettering (with the petal mark
+   above it, shown only in the preloader), moved and scaled with transforms.
+   The preloader brings it to the top left of the page; scrolling then takes
+   it up and off the page (it does not stay in the header).
    ========================================================================= */
 
+export const LOGO = "/brand/logo.png";
+// the logo split at the gap between the petal mark and the lettering (row 308 of 467):
+// stacked, the two pieces are the full logo again
+const LOGO_MARK = "/brand/logo-mark.png";
+const LOGO_WORD = "/brand/logo-word.png";
+const LOGO_WORD_ON_DARK = "/brand/logo-word-on-dark.png";
+const LOGO_RATIO = 467 / 720; // full logo, height / width
+const LOGO_SPLIT = 308 / 467; // where the lettering starts, as a share of the full height
+
+/** the lettering, fixed in the header next to the menu icon on every page */
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label={LEGAL_NAME} onClick={(e) => { e.preventDefault(); goTo("/"); }}>
-      {BRAND}
+      {/* the petal mark sits above the lettering; only the preloader shows it */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand__mark" src={LOGO_MARK} alt="" width={720} height={308} />
+      {/* white lettering underneath; the dark-lettering version fades in over it on light backgrounds */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand__img" src={LOGO_WORD_ON_DARK} alt="" width={720} height={159} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand__img brand__img--light" src={LOGO_WORD} alt="" width={720} height={159} />
     </Link>
   );
 }
 
-/** transform that places the header logo at a box (x, y, width) in px */
-export function brandBox(x: number, y: number, width: number) {
+/** the lettering's resting box in px; computed style keeps the fractions offset* would round away */
+function brandRest() {
   const el = document.querySelector<HTMLElement>(".brand");
-  if (!el) return { x: 0, y: 0, scale: 1 };
-  const r = el.offsetWidth;
-  const left = el.offsetLeft;
-  const top = el.offsetTop;
-  return { x: x - left, y: y - top, scale: width / r };
+  if (!el) return null;
+  const cs = getComputedStyle(el);
+  const r = { left: parseFloat(cs.left), top: parseFloat(cs.top), width: parseFloat(cs.width), height: parseFloat(cs.height) };
+  return r.width > 0 && r.height > 0 ? r : null;
 }
 
-export const heroBrand = () => brandBox(45 * u(), 222 * u(), 455 * u());
+/** transform that places the lettering at a box (x, y, width) in px */
+export function brandBox(x: number, y: number, width: number) {
+  const r = brandRest();
+  if (!r) return { x: 0, y: 0, scale: 1 };
+  return { x: x - r.left, y: y - r.top, scale: width / r.width };
+}
+
+/** height of the hero's white masthead band, in px */
+export const heroBand = () => (window.innerWidth < 768 ? 190 : 150) * u();
+
+/**
+ * the full logo (mark over lettering) at the top left of the hero's white band, at the lettering's own
+ * size: how far below its place in the header the lettering sits there. Scrolling takes it back up.
+ */
+export function heroLogoY() {
+  const r = brandRest();
+  if (!r) return 0;
+  const full = r.width * LOGO_RATIO;
+  return (heroBand() - full) / 2 + full * LOGO_SPLIT - r.top;
+}
 
 /* =========================================================================
-   Preloader
+   Preloader: coloured grains scattered over a white screen gather into the
+   logo and give way to the sharp logo; then the white screen rolls up into
+   the hero's masthead band while the lettering shrinks into the header.
    ========================================================================= */
 
-// panel silhouettes: [t0, xa, t1, W1, ya, W2, yb, W3, H] in design px, relative to the panel origin
-const STATES = [
-  [40, 177, 0, 330, 30, 453, 270, 420, 360],
-  [0, 205, 22, 453, 196, 430, 292, 453, 360],
-  [50, 150, 0, 440, 232, 453, 300, 440, 360],
-  [12, 145, 0, 453, 196, 440, 282, 420, 360],
-];
+type Box = { x: number; y: number; w: number; h: number };
 
-type Pts = number[][];
+/** grains sampled from the logo artwork, sorted by colour so fillStyle changes rarely */
+type Swarm = {
+  n: number;
+  sx: Float32Array; // scattered start
+  sy: Float32Array;
+  tx: Float32Array; // place in the logo
+  ty: Float32Array;
+  ox: Float32Array; // detour that bunches the grains into a cloud on the way in
+  oy: Float32Array;
+  d: Float32Array; // start delay, 0..DELAY
+  ph: Float32Array; // drift phase
+  s0: Float32Array; // grain size while scattered
+  s1: number; // grain size once in place
+  col: Uint16Array;
+  palette: string[];
+};
 
-function polyPts(ox: number, oy: number, s: number[], k: number): Pts {
-  const [t0, xa, t1, W1, ya, W2, yb, W3, H] = s.map((v) => v * k);
-  return [
-    [ox, oy + t0],
-    [ox + xa, oy + t0],
-    [ox + xa, oy + t1],
-    [ox + W1, oy + t1],
-    [ox + W1, oy + ya],
-    [ox + W2, oy + ya],
-    [ox + W2, oy + yb],
-    [ox + W3, oy + yb],
-    [ox + W3, oy + H],
-    [ox, oy + H],
-  ];
-}
+const DELAY = 0.36; // the latest a grain sets off, as a share of the whole gathering
+const SPAN = 1 - DELAY; // how long each grain travels, same unit
 
-function heroPts(): Pts {
-  const k = u();
-  const W = window.innerWidth;
-  return [[0, 0], [0, 0], [0, 0], [W, 0], [W, 212 * k], [730 * k, 212 * k], [730 * k, 312 * k], [730 * k, 312 * k], [730 * k, 312 * k], [0, 312 * k]];
-}
+function buildSwarm(img: HTMLImageElement, box: Box, vw: number, vh: number, target: number): Swarm {
+  const cw = Math.max(1, Math.round(box.w));
+  const ch = Math.max(1, Math.round(box.h));
+  const cv = document.createElement("canvas");
+  cv.width = cw;
+  cv.height = ch;
+  const g = cv.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0, cw, ch);
+  const px = g.getImageData(0, 0, cw, ch).data;
+  // opaque and not near-white: the white keylines between the petals would vanish on the white screen anyway
+  const solid = (i: number) => px[i + 3] > 150 && px[i] + px[i + 1] + px[i + 2] < 690;
+  let area = 0;
+  for (let i = 0; i < px.length; i += 4) if (solid(i)) area++;
+  const step = Math.max(1, Math.sqrt(area / target));
 
-const css = (pts: Pts) => `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const cs: number[] = [];
+  const keys = new Map<number, number>();
+  const palette: string[] = [];
+  for (let y = step / 2; y < ch; y += step) {
+    for (let x = step / 2; x < cw; x += step) {
+      const jx = Math.min(cw - 1, Math.max(0, Math.round(x + (Math.random() - 0.5) * step)));
+      const jy = Math.min(ch - 1, Math.max(0, Math.round(y + (Math.random() - 0.5) * step)));
+      const i = (jy * cw + jx) * 4;
+      if (!solid(i)) continue;
+      const r = px[i] >> 4;
+      const gr = px[i + 1] >> 4;
+      const b = px[i + 2] >> 4;
+      const key = (r << 8) | (gr << 4) | b;
+      let c = keys.get(key);
+      if (c === undefined) {
+        c = palette.length;
+        keys.set(key, c);
+        palette.push(`rgb(${r * 17},${gr * 17},${b * 17})`);
+      }
+      xs.push(box.x + ((jx + 0.5) * box.w) / cw);
+      ys.push(box.y + ((jy + 0.5) * box.h) / ch);
+      cs.push(c);
+    }
+  }
 
-/** morph an element's clip-path polygon between two point lists */
-function morph(el: HTMLElement, cur: { pts: Pts }, to: Pts, vars: gsap.TweenVars) {
-  // the start shape is read when the tween actually starts, not when it is created:
-  // tweens queued in a timeline would otherwise begin from an outdated shape and snap
-  let from: Pts | null = null;
-  const o = { t: 0 };
-  return gsap.to(o, {
-    t: 1,
-    ...vars,
-    onStart: () => {
-      from = cur.pts.map((p) => [...p]);
-    },
-    onUpdate: () => {
-      from ??= cur.pts.map((p) => [...p]);
-      cur.pts = from.map(([x, y], i) => [x + (to[i][0] - x) * o.t, y + (to[i][1] - y) * o.t]);
-      el.style.clipPath = css(cur.pts);
-    },
+  const n = xs.length;
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => cs[a] - cs[b]);
+  const f = () => new Float32Array(n);
+  const sw: Swarm = { n, sx: f(), sy: f(), tx: f(), ty: f(), ox: f(), oy: f(), d: f(), ph: f(), s0: f(), s1: step * 1.1, col: new Uint16Array(n), palette };
+  const spread = box.w * 0.2;
+  const bell = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; // -1..1, mostly near 0
+  order.forEach((k, i) => {
+    sw.tx[i] = xs[k];
+    sw.ty[i] = ys[k];
+    sw.col[i] = cs[k];
+    sw.sx[i] = (Math.random() * 1.1 - 0.05) * vw;
+    sw.sy[i] = (Math.random() * 1.1 - 0.05) * vh;
+    sw.ox[i] = bell() * spread;
+    sw.oy[i] = bell() * spread * 0.7;
+    // the mark settles a little before the lettering under it
+    sw.d[i] = DELAY * (0.6 * ((ys[k] - box.y) / box.h) + 0.4 * Math.random());
+    sw.ph[i] = Math.random() * Math.PI * 2;
+    sw.s0[i] = 1.4 + Math.random() * 1.6;
   });
+  return sw;
+}
+
+const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/** p: gathering progress 0..1; time: seconds, for the drift; wobble: drift radius in px */
+function drawSwarm(ctx: CanvasRenderingContext2D, sw: Swarm, p: number, time: number, wobble: number) {
+  let cur = -1;
+  for (let i = 0; i < sw.n; i++) {
+    let t = (p - sw.d[i]) / SPAN;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const e = inOut(t);
+    const bulge = Math.sin(Math.PI * e);
+    const free = (1 - e) * wobble;
+    const a = sw.ph[i] + time;
+    const x = sw.sx[i] + (sw.tx[i] - sw.sx[i]) * e + sw.ox[i] * bulge + Math.cos(a) * free;
+    const y = sw.sy[i] + (sw.ty[i] - sw.sy[i]) * e + sw.oy[i] * bulge + Math.sin(a * 1.3) * free;
+    const s = sw.s0[i] + (sw.s1 - sw.s0[i]) * e;
+    if (sw.col[i] !== cur) {
+      cur = sw.col[i];
+      ctx.fillStyle = sw.palette[cur];
+    }
+    ctx.fillRect(x - s / 2, y - s / 2, s, s);
+  }
 }
 
 export function Preloader({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const [pct, setPct] = useState(0);
 
   useLayoutEffect(() => {
     const el = root.current!;
-    const q = gsap.utils.selector(el);
+    const sheet = el.querySelector<HTMLElement>(".pre__sheet")!;
+    const canvas = el.querySelector<HTMLCanvasElement>(".pre__canvas")!;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     const k = u();
-    const ox = window.innerWidth / 2 - (453 / 2) * k;
-    const oy = window.innerHeight / 2 - 200 * k;
-    const shape = q(".pre__shape")[0] as HTMLElement;
-    const pctEl = q(".pre__pct")[0] as HTMLElement;
-    const placePct = (s: number[]) => ({ left: ox + s[7] * k - 20 * k, top: oy + s[8] * k - 34 * k });
+    const phone = vw < 768;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const cur = { pts: polyPts(ox, oy, STATES[0], k) };
-    shape.style.clipPath = css(cur.pts);
-    gsap.set(pctEl, placePct(STATES[0]));
-    const pre = brandBox(ox + 25 * k, oy + 62 * k, 262 * k);
-    document.documentElement.dataset.header = "light";
-    document.documentElement.dataset.logo = "light";
-    gsap.set(".brand", { ...pre, opacity: 0 });
+    const html = document.documentElement;
+    html.dataset.header = "light";
+    html.dataset.logo = "light";
     gsap.set(".header__item", { opacity: 0 });
 
-    // --- progress: real load + a minimum show time
-    const counter = { v: 0 };
-    let target = 30;
-    const loaded = () => (target = 100);
-    const fontsP = (document as Document & { fonts?: FontFaceSet }).fonts?.ready ?? Promise.resolve();
-    Promise.all([fontsP, new Promise((r) => (document.readyState === "complete" ? r(0) : window.addEventListener("load", () => r(0), { once: true })))]).then(loaded);
-    setTimeout(() => (target = Math.max(target, 70)), 600);
+    // the full logo's box, centred on the screen; the brand element is its lettering, the mark sits above it
+    const w = Math.min((phone ? 560 : 480) * k, vw * 0.86, (vh * 0.56) / LOGO_RATIO);
+    const box: Box = { x: (vw - w) / 2, y: (vh - w * LOGO_RATIO) / 2, w, h: w * LOGO_RATIO };
+    gsap.set(".brand", { ...brandBox(box.x, box.y + box.h * LOGO_SPLIT, box.w), opacity: 0 });
+    gsap.set(".brand__mark", { opacity: 1 });
 
-    const intro = gsap.timeline();
-    intro
-      .to({}, { duration: 2.4 }, 0.15) // paces the counter
-      .to(".brand", { opacity: 1, duration: 0.5 }, 0.35);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    const ctx = canvas.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    let state = 0;
-    let finished = false;
-    const tick = () => {
-      const minT = Math.min(1, intro.time() / 2.3);
-      const goal = Math.min(target, 100 * minT + (target < 100 ? 0 : 0));
-      counter.v += (goal - counter.v) * 0.08;
-      if (goal - counter.v < 0.4) counter.v = goal;
-      const v = Math.round(counter.v);
-      setPct(v);
-      const ns = v >= 99 ? 3 : v >= 66 ? 2 : v >= 33 ? 1 : 0;
-      if (ns !== state) {
-        state = ns;
-        morph(shape, cur, polyPts(ox, oy, STATES[ns], k), { duration: 0.7, ease: "site" });
-        gsap.to(pctEl, { ...placePct(STATES[ns]), duration: 0.7, ease: "site" });
-      }
-      if (v >= 100 && !finished) {
-        finished = true;
-        gsap.ticker.remove(tick);
-        exit();
-      }
+    // the page is ready once it has loaded and its fonts are in; never hold the visitor longer than a few seconds
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts?.ready ?? Promise.resolve();
+    const loaded = new Promise((r) => (document.readyState === "complete" ? r(0) : window.addEventListener("load", () => r(0), { once: true })));
+    const pageReady = Promise.race([Promise.all([fonts, loaded]), new Promise((r) => setTimeout(r, 6000))]);
+
+    let killed = false;
+    let draw: (() => void) | null = null;
+    const anims: gsap.core.Animation[] = [];
+    const stopDrawing = () => {
+      if (draw) gsap.ticker.remove(draw);
+      draw = null;
     };
-    gsap.ticker.add(tick);
 
     const exit = () => {
-      const tl = gsap.timeline({ delay: 0.35 });
-      tl.to(pctEl, { opacity: 0, duration: 0.3 }, 0.55)
-        .add(morph(shape, cur, heroPts(), { duration: 1.35, ease: "site" }), 0.6)
-        .to(".brand", { ...heroBrand(), duration: 1.35, ease: "site" }, 0.6)
-        .to(q(".pre__back"), { opacity: 0, duration: 0.9, ease: "power1.inOut" }, 1.85)
-        .to(".header__item", { opacity: 1, duration: 0.6, stagger: 0.06 }, 2.1)
+      if (killed) return;
+      const band = heroBand();
+      const tl = gsap.timeline({ delay: 0.15 });
+      // the whole logo shrinks into the top left of the masthead band; the hero's scroll then
+      // pushes the mark up and away and lifts the lettering into the header
+      tl.to(".brand", { x: 0, y: heroLogoY(), scale: 1, duration: 1.25, ease: "site" }, 0)
+        .to(sheet, { scaleY: band / vh, duration: 1.25, ease: "site" }, 0)
         .add(() => {
-          el.style.pointerEvents = "none";
+          // the sheet now matches the hero's own white band exactly; hand over
+          el.style.display = "none";
           onDone();
-        }, 2.2)
-        .set(el, { display: "none" }, 2.9);
+        }, 1.3)
+        .to(".header__item", { opacity: 1, duration: 0.6, stagger: 0.06 }, 1.3);
+      anims.push(tl);
     };
 
+    const gather = (img: HTMLImageElement | null) => {
+      if (killed) return;
+      const sw = img && !reduce ? buildSwarm(img, box, vw, vh, phone ? 4200 : 9000) : null;
+      const tl = gsap.timeline();
+      if (sw) {
+        const st = { p: 0, a: 0 };
+        const t0 = performance.now();
+        draw = () => {
+          ctx.clearRect(0, 0, vw, vh);
+          ctx.globalAlpha = st.a;
+          drawSwarm(ctx, sw, st.p, ((performance.now() - t0) / 1000) * 0.8, 14 * k);
+        };
+        gsap.ticker.add(draw);
+        tl.to(st, { a: 1, duration: 0.35, ease: "power1.out" }, 0)
+          .to(st, { p: 1, duration: 2.4, ease: "none" }, 0.05)
+          // the grains give way to the sharp logo
+          .to(canvas, { opacity: 0, duration: 0.6, ease: "power1.inOut" }, 2.3)
+          .to(".brand", { opacity: 1, duration: 0.6, ease: "power1.inOut" }, 2.3)
+          .add(stopDrawing);
+      } else {
+        tl.to(".brand", { opacity: 1, duration: 0.6 }, 0.1);
+      }
+      anims.push(tl);
+      Promise.all([pageReady, tl.then()]).then(exit);
+    };
+
+    const img = new Image();
+    img.onload = () => gather(img);
+    img.onerror = () => gather(null);
+    img.src = LOGO;
+
     return () => {
-      gsap.ticker.remove(tick);
-      intro.kill();
+      killed = true;
+      img.onload = img.onerror = null;
+      stopDrawing();
+      anims.forEach((a) => a.kill());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="pre" ref={root} aria-hidden>
-      <div className="pre__back" />
-      <div className="pre__shape" />
-      <span className="pre__pct t-lead">{pct}%</span>
+      <div className="pre__sheet" />
+      <canvas className="pre__canvas" />
     </div>
   );
 }

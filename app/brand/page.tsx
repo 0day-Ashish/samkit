@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { marks, svgDataUrl, twinLoopVariants } from "@/components/brand/marks";
-import { BRAND, contact, footer, LEGAL_NAME } from "@/components/landing/content";
+import { contact, footer, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
   title: `Brand assets — ${LEGAL_NAME}`,
@@ -62,8 +62,9 @@ export default function BrandPage() {
   return (
     <main className="br">
       <header className="br-head">
-        <Link href="/" className="br-head__brand">
-          {BRAND}
+        <Link href="/" className="br-head__brand" aria-label={LEGAL_NAME}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-word-on-dark.png" alt="" width={720} height={159} />
         </Link>
         <Link href="/" className="br-head__back">
           ← Back to site

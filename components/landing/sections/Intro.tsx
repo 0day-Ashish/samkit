@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { hero, idea } from "../content";
-import { heroBrand } from "../Chrome";
+import { heroBand, heroLogoY } from "../Chrome";
 import { gsap, ScrollTrigger, scrollToTarget, u } from "../scroll";
 import { Arrow, Dot, Lines, Ph, useHeaderTheme, useScene } from "../ui";
 
@@ -17,8 +17,9 @@ export function Hero({ ready }: { ready: boolean }) {
     ref,
     (tl, q) => {
       const imgTravel = () => -(q(".hero__img")[0] as HTMLElement).offsetHeight + window.innerHeight;
-      tl.fromTo(q(".hero__band"), { height: () => 212 * u() }, { height: 0, duration: 0.3, ease: "power1.inOut" }, 0)
-        .fromTo(q(".hero__block"), { height: () => 312 * u() }, { height: () => 50 * u(), duration: 0.3, ease: "power1.inOut" }, 0)
+      // the band shrinks to the header row's height (as .brand's CSS sets it), so the lettering stays on white
+      tl.fromTo(q(".hero__block"), { height: () => heroBand() }, { height: () => Math.max(44, 50 * u()), duration: 0.3, ease: "power1.inOut" }, 0)
+        .fromTo(q(".hero__down"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08 }, 0)
         .fromTo(q(".hero__tagline"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: () => -40 * u(), duration: 0.12 }, 0.03)
         .fromTo(q(".hero__info"), { autoAlpha: 0, y: () => 40 * u() }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.15)
         .fromTo(q(".hero__img"), { scale: 1.08, y: 0 }, { scale: 1, y: () => -0.06 * window.innerHeight, duration: 0.3 }, 0)
@@ -30,10 +31,27 @@ export function Hero({ ready }: { ready: boolean }) {
     [0.3],
   );
 
-  // logo + header colours are driven by the hero only after the preloader hands over
+  // the logo and the header colours are driven by the hero only after the preloader hands over
   useLayoutEffect(() => {
     if (!ready || !ref.current) return;
     const el = ref.current;
+    // the dark lettering is shown only where the white band is behind it: the band slides off to the
+    // left (and on phones is shorter than the lettering), so the lettering turns white right at its edges
+    const paintLogo = (p: number) => {
+      const dark = document.querySelector<HTMLElement>(".brand__img--light");
+      if (!dark) return;
+      if (p >= 0.6) {
+        dark.style.clipPath = "";
+        return;
+      }
+      const band = el.querySelector(".hero__block")?.getBoundingClientRect();
+      const brand = document.querySelector(".brand")?.getBoundingClientRect();
+      if (!band || !brand) return;
+      const cx = Math.min(1, Math.max(0, (band.right - brand.left) / brand.width));
+      const cy = Math.min(1, Math.max(0, (band.bottom - brand.top) / brand.height));
+      document.documentElement.dataset.logo = cx > 0 && cy > 0 ? "light" : "dark";
+      dark.style.clipPath = cx < 1 || cy < 1 ? `inset(0 ${(1 - cx) * 100}% ${(1 - cy) * 100}% 0)` : "";
+    };
     const ctx = gsap.context(() => {
       const st = ScrollTrigger.create({
         trigger: el,
@@ -41,35 +59,26 @@ export function Hero({ ready }: { ready: boolean }) {
         end: "bottom bottom",
         onUpdate: (self) => {
           const p = self.progress;
-          const html = document.documentElement;
-          if (p < 0.6) {
-            html.dataset.header = p < 0.27 ? "light" : "dark";
-            html.dataset.logo = p < 0.33 ? "light" : "dark";
-          }
+          if (p < 0.6) document.documentElement.dataset.header = p < 0.27 ? "light" : "dark";
+          // read the band once every trigger has updated: scrolling up, this one runs before the scene's
+          queueMicrotask(() => paintLogo(p));
         },
         onLeaveBack: () => {
           document.documentElement.dataset.header = "light";
           document.documentElement.dataset.logo = "light";
         },
       });
-      gsap.fromTo(
-        ".brand",
-        { x: () => heroBrand().x, y: () => heroBrand().y, scale: () => heroBrand().scale },
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: el,
-            start: "top top",
-            end: () => `+=${(el.offsetHeight - window.innerHeight) * 0.3}`,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-      return () => st.kill();
+      // the band shrinks into the header over the first 30% of the hero (the scene's timeline): the
+      // lettering rises with it, on the same curve so it stays on white, and the mark is pushed up
+      // and off the screen ahead of it
+      const lift = { trigger: el, start: "top top", end: () => `+=${0.3 * (el.offsetHeight - window.innerHeight)}`, scrub: true, invalidateOnRefresh: true };
+      gsap.fromTo(".brand", { y: () => heroLogoY() }, { y: 0, ease: "power1.inOut", scrollTrigger: lift });
+      gsap.fromTo(".brand__mark", { y: 0 }, { y: () => -70 * u(), ease: "power1.inOut", scrollTrigger: lift });
+      return () => {
+        st.kill();
+        const dark = document.querySelector<HTMLElement>(".brand__img--light");
+        if (dark) dark.style.clipPath = "";
+      };
     });
     return () => ctx.revert();
   }, [ready]);
@@ -83,7 +92,6 @@ export function Hero({ ready }: { ready: boolean }) {
         <p className="hero__tagline t-lead">
           <Lines lines={hero.tagline} />
         </p>
-        <div className="hero__band" />
         <div className="hero__block">
           <button className="hero__down" aria-label="Scroll down" onClick={() => scrollToTarget("#about")}>
             <Arrow dir="down" />

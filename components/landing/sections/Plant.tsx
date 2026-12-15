@@ -35,17 +35,11 @@ export function Location() {
         .fromTo(q(".loc__intro > *"), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.06, stagger: 0.01 }, 0.08)
         // morph into card
         .to(q(".loc__intro > *"), { autoAlpha: 0, duration: 0.04 }, 0.21)
+        // the intro panel rises a little and becomes the full-width product card
         .fromTo(
           q(".loc__panel"),
-          { left: () => 20 * u(), top: () => 0.4 * vh(), "--tab": () => `${928 * u()}px` },
-          // phones: the card takes the full width instead of the right-hand column
-          {
-            left: () => (window.innerWidth < 768 ? 20 : 730) * u(),
-            top: () => (window.innerWidth < 768 ? 0.3 : 0.267) * vh(),
-            "--tab": () => `${(window.innerWidth < 768 ? 360 : 452) * u()}px`,
-            duration: 0.1,
-            ease: "power2.inOut",
-          },
+          { top: () => 0.4 * vh() },
+          { top: () => (window.innerWidth < 768 ? 0.3 : 0.2) * vh(), duration: 0.1, ease: "power2.inOut" },
           0.22,
         )
         .fromTo(q(".loc__slide[data-i='0']"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.1, ease: "power2.inOut" }, 0.22)
@@ -74,7 +68,7 @@ export function Location() {
             <Ph pic={c.image} className="fill" />
           </div>
         ))}
-        <Panel side="right" tab="928px" step="calc(var(--u) * 80)" className="loc__panel">
+        <Panel side="right" tab="0px" step="calc(var(--u) * 80)" className="loc__panel" fit=".loc__title">
           <div className="loc__intro">
             <h2 className="t-h1 loc__title">{location.title}</h2>
             <Dot n={location.num} className="loc__dot" />
@@ -91,7 +85,17 @@ export function Location() {
                 </p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.product} alt={c.title.join(" ")} className="loc__product" draggable={false} decoding="async" />
-                <p className="t-small t-grey loc__ctext">{c.text}</p>
+                <div className="loc__cinfo">
+                  <p className="t-small t-grey loc__ctext">{c.text}</p>
+                  <dl className="loc__specs">
+                    {c.specs.map((sp) => (
+                      <div className="loc__spec" key={sp.label}>
+                        <dt className="t-small t-grey">{sp.label}</dt>
+                        <dd className="t-small">{sp.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </div>
             ))}
             <Segments n={n} className="loc__seg" />
@@ -193,6 +197,7 @@ export function Applications() {
         <div className="app__texts">
           {applications.slides.map((s, i) => (
             <p className="t-small app__t" data-i={i} key={i}>
+              <span className="t-text app__ttitle">{s.title}</span>
               {s.text}
             </p>
           ))}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND, contact, LEGAL_NAME } from "@/components/landing/content";
+import { contact, LEGAL_NAME } from "@/components/landing/content";
 
 export const metadata: Metadata = {
   title: `Page not found — ${LEGAL_NAME}`,
@@ -60,8 +60,9 @@ export default function NotFound() {
   return (
     <main className="nf">
       <header className="nf__head">
-        <Link href="/" className="nf__brand">
-          {BRAND}
+        <Link href="/" className="nf__brand" aria-label={LEGAL_NAME}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-word-on-dark.png" alt="" width={720} height={159} />
         </Link>
         <a href={`mailto:${contact.email}`} className="nf__link">
           Contact us

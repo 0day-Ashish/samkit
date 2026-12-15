@@ -1,9 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { comfort, products, rnd } from "../content";
 import { gsap, u } from "../scroll";
-import { Dot, Icon, Lines, Panel, Ph, Plus, useAutoHeader, useHeaderTheme, useScene } from "../ui";
+import { Dot, Icon, Lines, Panel, Ph, Plus, useAutoHeader, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 
@@ -67,6 +67,9 @@ function Chapter({
 
 export function Products() {
   const ref = useRef<HTMLElement>(null);
+  // the founders' message opens inside the white card, in place of the portrait
+  const [open, setOpen] = useState(false);
+  const msgId = useId();
   // white stage, navy panel, photo layer, white quote card
   useAutoHeader(ref, [".prod__chap", ".prod__l3"], [".prod__quote"]);
   useScene(
@@ -85,19 +88,20 @@ export function Products() {
     <section className="prod scene under" ref={ref} id="products" data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={products.image} className="prod__bg fill" />
-        <Chapter title={products.title} num={products.num} kicker={products.kicker} body={products.body} theme="dark" side="left" tab={924} className="prod__chap" />
+        <Chapter title={products.title} num={products.num} kicker={products.kicker} body={products.body} theme="dark" side="left" tab={0} className="prod__chap" />
         <div className="prod__l3 fill">
           <Ph pic={products.quote.image} className="fill" />
         </div>
-        <Panel side="left" theme="light" tab="calc(var(--u) * 334)" step="calc(var(--u) * 54)" className="prod__quote quote">
+        <Panel side="left" theme="light" tab="calc(var(--u) * 334)" step="calc(var(--u) * 54)" className={`prod__quote quote${open ? " quote--open" : ""}`}>
           <p className="t-text quote__name quote__in">
             <Lines lines={products.quote.name} />
           </p>
           <Ph pic={products.quote.thumb} className="quote__thumb quote__in" label={false} />
-          <button className="quote__cta quote__in">
-            <span className="t-small">
-              <Lines lines={products.quote.cta} />
-            </span>
+          <p className="t-text quote__msg" id={msgId} aria-hidden={!open} data-lenis-prevent>
+            {products.quote.text}
+          </p>
+          <button className="quote__cta quote__in" aria-expanded={open} aria-controls={msgId} onClick={() => setOpen((o) => !o)}>
+            <span className="t-small">{open ? products.quote.close : <Lines lines={products.quote.cta} />}</span>
             <i className="roundbtn">
               <Plus />
             </i>
@@ -114,7 +118,7 @@ export function Products() {
 
 export function Rnd() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "light", "top 26px", "top -15%");
+  useAutoHeader(ref, [".rnd__bg", ".rnd__obj"]);
   useScene(
     ref,
     (tl, q) => {
@@ -132,7 +136,7 @@ export function Rnd() {
     <section className="rnd scene under" ref={ref} id="rnd" data-theme="light">
       <div className="scene__sticky">
         <Ph pic={rnd.image} className="rnd__bg fill" />
-        <Chapter title={rnd.title} num={rnd.num} kicker={rnd.kicker} body={rnd.body} theme="light" side="right" tab={700} className="rnd__chap" />
+        <Chapter title={rnd.title} num={rnd.num} kicker={rnd.kicker} body={rnd.body} theme="light" side="right" tab={0} className="rnd__chap" />
         <div className="rnd__objs fill">
           {rnd.objects.map((o, i) => (
             <div className={`rnd__obj rnd__obj--${i}`} key={i}>
@@ -148,7 +152,7 @@ export function Rnd() {
 
 export function RndMore() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "light");
+  useAutoHeader(ref, [".more__img", ".more__g"]);
   useLayoutEffect(() => {
     const el = ref.current!;
     const ctx = gsap.context(() => {
@@ -207,7 +211,7 @@ export function RndMore() {
 
 export function Comfort() {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "light");
+  useAutoHeader(ref, [".comfort__card"]);
   useLayoutEffect(() => {
     const el = ref.current!;
     const ctx = gsap.context(() => {

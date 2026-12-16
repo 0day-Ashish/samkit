@@ -150,7 +150,7 @@ export function Idea() {
       </div>
       <div className="idea__body" ref={body}>
         <div className="idea__objwrap">
-          {/* held on screen (sticky, 18vh to 90vh) while the statement scrolls by: the wheel crosses it in that time */}
+          {/* held on screen (sticky, 18vh to 90vh) while the statement scrolls by: the wheel rolls in, rests and rolls out in that time */}
           <div className="idea__objsticky">
             <Wheel trigger={body} start="top 18%" end="bottom 90%" className="idea__wheel" />
           </div>

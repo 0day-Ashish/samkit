@@ -62,7 +62,9 @@ export const location = {
   image: { img: "", hint: "Plant exterior / tyre stockpile: daylight", tone: "sky" } as Pic,
   kicker: ["From discarded tyres", "to recycled rubber"],
   body: "Our focus is on processing discarded tyres into different forms of recycled rubber: dependable raw materials for industries looking for reliable recycled rubber solutions.",
-  // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades
+  // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades.
+  // `page` is each product's own page (/products/<slug>): draft copy built from the client's lines
+  // elsewhere on the site, to be approved by them
   cards: [
     {
       title: ["Rubber", "powder"],
@@ -74,6 +76,28 @@ export const location = {
       image: { img: "", hint: "Rubber powder close-up", tone: "dark" } as Pic,
       icon: "stack",
       product: "/products/rubber-powder.webp",
+      slug: "rubber-powder",
+      page: {
+        description: "Rubber powder (30–80 mesh) ground from end-of-life tyres in Halol, Gujarat, for compounding, moulded products, mats and new rubber goods.",
+        statement: "Fine, consistent rubber powder that goes back into new rubber products.",
+        intro:
+          "Our rubber powder is ground from end-of-life tyres once the steel and fibre have been taken out. Screened to a fine, even size, it blends into new compounds and moulded goods as a recycled raw material.",
+        specs: [
+          { label: "Form", value: "Fine powder" },
+          { label: "Source", value: "End-of-life tyres" },
+          { label: "Steel and fibre", value: "Separated out" },
+        ],
+        uses: [
+          { title: "Rubber compounding", text: "Blended into new rubber compounds as a recycled raw material alongside virgin rubber." },
+          { title: "Moulded products", text: "Pressed and bonded into moulded parts, pads and profiles." },
+          { title: "Mats and rubber goods", text: "A base material for mats, sheets and other everyday rubber goods." },
+        ],
+        steps: [
+          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
+          { title: "Fine grinding", text: "The rubber is ground and screened to 30–80 mesh." },
+        ],
+      },
     },
     {
       title: ["Crumb", "rubber"],
@@ -85,6 +109,28 @@ export const location = {
       image: { img: "", hint: "Crumb rubber close-up", tone: "steel" } as Pic,
       icon: "rollers",
       product: "/products/crumb-rubber.webp",
+      slug: "crumb-rubber",
+      page: {
+        description: "Crumb rubber (3–8 mm) recovered from end-of-life tyres in Halol, Gujarat, for road construction and rubber-modified bitumen.",
+        statement: "Graded crumb rubber for roads and rubber-modified bitumen.",
+        intro:
+          "Our crumb rubber is granulated from end-of-life tyres after the steel and fibre have been removed, then graded by size. It gives road builders and bitumen producers a dependable recycled raw material.",
+        specs: [
+          { label: "Form", value: "Irregular crumb" },
+          { label: "Source", value: "End-of-life tyres" },
+          { label: "Steel and fibre", value: "Separated out" },
+        ],
+        uses: [
+          { title: "Rubber-modified bitumen", text: "Blended into bitumen to make crumb-rubber-modified binders for road surfacing." },
+          { title: "Road construction", text: "A recycled raw material for road building projects." },
+          { title: "Further processing", text: "A feedstock for grinding into finer granules and powder." },
+        ],
+        steps: [
+          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
+          { title: "Granulating", text: "The rubber is granulated and graded to 3–8 mm." },
+        ],
+      },
     },
     {
       title: ["Rubber", "granules"],
@@ -96,6 +142,28 @@ export const location = {
       image: { img: "", hint: "Rubber granules close-up", tone: "warm" } as Pic,
       icon: "tyre",
       product: "/products/rubber-granules.webp",
+      slug: "rubber-granules",
+      page: {
+        description: "Rubber granules (1–3 mm) made from end-of-life tyres in Halol, Gujarat, for sports surfaces, playgrounds and safety flooring.",
+        statement: "Clean, uniform granules for surfaces people play, train and work on.",
+        intro:
+          "Our rubber granules are cut from end-of-life tyres once the steel and fibre are out, then screened to a uniform size. Clean and consistent, they bind well into surfaces and moulded flooring.",
+        specs: [
+          { label: "Form", value: "Uniform granules" },
+          { label: "Source", value: "End-of-life tyres" },
+          { label: "Steel and fibre", value: "Separated out" },
+        ],
+        uses: [
+          { title: "Sports surfaces", text: "Infill and base layers for sports fields and running tracks." },
+          { title: "Playgrounds", text: "Bound into soft, shock-absorbing surfaces for play areas." },
+          { title: "Safety flooring", text: "Pressed into tiles and rolls for gyms, walkways and work areas." },
+        ],
+        steps: [
+          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
+          { title: "Granulating and screening", text: "The rubber is granulated and screened to a uniform 1–3 mm." },
+        ],
+      },
     },
   ],
 };
@@ -193,6 +261,20 @@ export const technology = {
     { caption: "Processing line", image: { img: "/images/tech-line.webp", hint: "Panorama: processing line", tone: "warm" } as Pic },
     { caption: "Finished material", image: { img: "/images/tech-bags.webp", hint: "Panorama: finished material bags", tone: "steel" } as Pic },
   ],
+};
+
+/* labels on the product pages (/products/<slug>); the products themselves are location.cards */
+export const productPage = {
+  kicker: "Products",
+  quote: "Request a quote",
+  all: "All products",
+  view: "View product",
+  overview: "Overview",
+  specs: "Specifications",
+  uses: "Applications",
+  steps: "How it's made",
+  process: "See our technology",
+  more: "Other products",
 };
 
 /* opening blocks of the inner pages */

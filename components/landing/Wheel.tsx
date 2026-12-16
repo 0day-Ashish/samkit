@@ -4,7 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { ScrollTrigger } from "./scroll";
 
 /**
- * A 3D tyre that rolls across this box, left to right, as `trigger` scrolls from `start` to `end`.
+ * A 3D wheel that rolls into this box from the left, rests, then rolls out to the right, as `trigger`
+ * scrolls from `start` to `end`.
  * three.js and the scene (wheelScene.ts) load only once this mounts; without WebGL the box stays empty.
  */
 export function Wheel({ trigger, start, end, className = "" }: { trigger: RefObject<HTMLElement | null>; start: string; end: string; className?: string }) {

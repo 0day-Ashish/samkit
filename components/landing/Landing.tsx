@@ -7,18 +7,20 @@ import { initScroll, ScrollTrigger, scrollToTarget } from "./scroll";
 import { Hero, Idea } from "./sections/Intro";
 import { PageHead } from "./sections/Page";
 import { Closer, Location, Plan } from "./sections/Plant";
-import { Comfort, Products, Rnd, RndMore } from "./sections/Products";
+import { ProductPage } from "./sections/Product";
+import { Comfort, Rnd, RndMore } from "./sections/Products";
 import { Footer, TechMore, Technology } from "./sections/Tech";
 
-export type PageId = "home" | "about" | "technology";
+export type PageId = "home" | "about" | "technology" | "product";
 
 /**
  * The site shell (header, menu, contact panel, smooth scroll, footer) around
  * one page's sections. The homepage is the short tour — intro, products,
- * industries, vision, contacts; the deeper material lives on /about and
- * /technology. Only the homepage plays the preloader.
+ * the closer and vision box, contacts; the deeper material lives on /about and
+ * /technology, and each product has its own page (/products/<slug>, with `product` its slug).
+ * Only the homepage plays the preloader.
  */
-export default function Landing({ page = "home" }: { page?: PageId }) {
+export default function Landing({ page = "home", product = "" }: { page?: PageId; product?: string }) {
   const home = page === "home";
   const [ready, setReady] = useState(!home);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,7 +68,6 @@ export default function Landing({ page = "home" }: { page?: PageId }) {
             <Idea />
             <Location />
             <Closer />
-            <Products />
             <TechMore />
           </>
         )}
@@ -76,6 +77,12 @@ export default function Landing({ page = "home" }: { page?: PageId }) {
             <Rnd />
             <RndMore />
             <Comfort />
+            <TechMore flow />
+          </>
+        )}
+        {page === "product" && (
+          <>
+            <ProductPage slug={product} onContact={openContact} />
             <TechMore flow />
           </>
         )}

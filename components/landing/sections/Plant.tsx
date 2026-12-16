@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef } from "react";
-import { closer, location, plan } from "../content";
-import { u } from "../scroll";
-import { Counter, Dot, Icon, Lines, Panel, Ph, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
+import Link from "next/link";
+import { useId, useRef, useState } from "react";
+import { closer, location, plan, productPage, products } from "../content";
+import { goTo, gsap, u } from "../scroll";
+import { Arrow, Counter, Dot, Icon, Lines, Panel, Ph, Plus, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
+/** a point in the closer's 460vh of scroll, as a fraction of it */
+const v460 = (n: number) => n / 460;
 
 /* helper: crossfade-in content block i, fade-out block i-1 */
 function swap(tl: gsap.core.Timeline, q: (s: string) => Element[], sel: string, i: number, at: number, d = 0.06) {
@@ -101,6 +104,17 @@ export function Location() {
                       </div>
                     ))}
                   </dl>
+                  <Link
+                    prefetch={false}
+                    href={`/products/${c.slug}`}
+                    className="pd-link t-small loc__more"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goTo(`/products/${c.slug}`);
+                    }}
+                  >
+                    {productPage.view} <Arrow />
+                  </Link>
                 </div>
               </div>
             ))}
@@ -114,47 +128,88 @@ export function Location() {
 }
 
 /* =========================================================================
-   CLOSER THAN YOU THINK — white panel over a motion image
+   CLOSER, then VISION: one white panel over a motion image; its text
+   changes from the closer to the vision (with the founders' message)
    ========================================================================= */
 
 export function Closer() {
   const ref = useRef<HTMLElement>(null);
+  // the founders' message opens in the box, in place of the vision text
+  const [open, setOpen] = useState(false);
+  const msgId = useId();
   useHeaderTheme(ref, "dark");
   useScene(
     ref,
     (tl, q) => {
+      // timed in vh of scroll: the scene is 560vh, so it scrolls 460vh, and the closing banner
+      // (.tm) starts sliding over the box for the last 100vh; the vision text has settled before that
+      const v = v460;
+      // both texts start hidden: a staggered fromTo only puts its first word in the "from" state up
+      // front, so without this the vision text would show through the closer text before its turn
+      gsap.set(q(".closer__line"), { yPercent: 100, autoAlpha: 0 });
       tl.fromTo(q(".closer__bg"), { scale: 1.25 }, { scale: 1, duration: 1 }, 0)
-        .fromTo(q(".closer__panel"), { y: () => vh() * 0.75 }, { y: 0, duration: 0.4, ease: "power2.out" }, 0.0)
-        .fromTo(q(".closer__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.14, stagger: { amount: 0.2 }, ease: "power2.out" }, 0.22)
-        .fromTo(q(".closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.25);
+        .fromTo(q(".closer__panel"), { y: () => vh() * 0.75 }, { y: 0, duration: v(80), ease: "power2.out" }, 0)
+        .fromTo(q(".closer__set--a .closer__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: v(28), stagger: { amount: v(40) }, ease: "power2.out" }, v(44))
+        .fromTo(q(".closer__set--a .closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(20) }, v(50))
+        // the same box changes its text to the vision: the closer text lifts away, the vision text rises in
+        .call(() => setOpen(false), undefined, v(190))
+        .to(q(".closer__set--a .closer__line"), { yPercent: -100, autoAlpha: 0, duration: v(16), stagger: { amount: v(12) }, ease: "power2.in" }, v(190))
+        .to(q(".closer__set--a .closer__label"), { autoAlpha: 0, duration: v(14) }, v(190))
+        .fromTo(q(".closer__set--b .closer__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: v(26), stagger: { amount: v(36) }, ease: "power2.out" }, v(220))
+        .fromTo(q(".closer__set--b .closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(18) }, v(224))
+        .fromTo(q(".closer__cta"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(16) }, v(270));
     },
-    [0.6],
+    // the scroll slows where each text has fully come in
+    [v460(150), v460(325)],
   );
-  const words = closer.text.split(" ");
-  const lines: string[] = [];
-  // one mask per word so the text wraps like a normal paragraph at any width
-  for (const w of words) lines.push(w);
   return (
-    <section className="closer scene under" ref={ref} data-theme="dark">
+    <section className={`closer scene under${open ? " closer--open" : ""}`} ref={ref} data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={closer.image} className="closer__bg fill" />
         <Panel side="left" tab="calc(var(--u) * 710)" step="calc(var(--u) * 56)" theme="light" className="closer__panel">
-          <p className="t-small t-grey closer__label">
-            <Lines lines={closer.label} />
-          </p>
-          <p className="t-h3 closer__text">
-            <span className="closer__mask closer__mask--lead">
-              <span className="closer__line t-grey closer__lead">{closer.lead}</span>
-            </span>
-            {lines.map((l, i) => (
-              <span className="closer__mask closer__mask--word" key={i}>
-                <span className="closer__line">{l}&nbsp;</span>
-              </span>
-            ))}
-          </p>
+          <div className="closer__set closer__set--a">
+            <p className="t-small t-grey closer__label">
+              <Lines lines={closer.label} />
+            </p>
+            <BoxText lead={closer.lead} text={closer.text} />
+          </div>
+          <div className="closer__set closer__set--b">
+            <p className="t-small t-grey closer__label">
+              <Lines lines={products.kicker} />
+            </p>
+            <BoxText lead={`${products.title}.`} text={products.body} />
+            <div className="closer__msg" id={msgId} aria-hidden={!open} data-lenis-prevent>
+              <p className="t-small t-grey closer__msgname">
+                <Lines lines={products.quote.name} />
+              </p>
+              <p className="closer__msgtext">{products.quote.text}</p>
+            </div>
+            <button className="closer__cta" aria-expanded={open} aria-controls={msgId} onClick={() => setOpen((o) => !o)}>
+              <span className="t-small">{open ? products.quote.close : <Lines lines={products.quote.cta} />}</span>
+              <i className="roundbtn">
+                <Plus />
+              </i>
+            </button>
+          </div>
         </Panel>
       </div>
     </section>
+  );
+}
+
+/** the box's big text: a grey lead set to the right, then the text, one mask per word so it wraps like a paragraph */
+function BoxText({ lead, text }: { lead: string; text: string }) {
+  return (
+    <p className="t-h3 closer__text">
+      <span className="closer__mask closer__mask--lead">
+        <span className="closer__line t-grey closer__lead">{lead}</span>
+      </span>
+      {text.split(" ").map((w, i) => (
+        <span className="closer__mask closer__mask--word" key={i}>
+          <span className="closer__line">{w}&nbsp;</span>
+        </span>
+      ))}
+    </p>
   );
 }
 

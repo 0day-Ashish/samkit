@@ -90,6 +90,8 @@ export function scrollToTarget(target: string | number, immediate = false) {
 /**
  * Follow a site link: "/#id" scrolls when already on the homepage, the
  * current page's own path scrolls to the top, anything else loads the page.
+ * Links that use it set prefetch={false}: they always do a full page load, so a prefetch
+ * would only be fetched and thrown away.
  */
 export function goTo(target: string) {
   const here = window.location.pathname;

@@ -158,6 +158,34 @@ export function Footer({ onContact }: { onContact: () => void }) {
       el.classList.remove("ft--anim");
     };
   }, []);
+  // the header and its lettering slide away once the footer fills most of the screen (on a tall
+  // screen the whole footer fits below the header, so waiting for it to reach the header is not
+  // enough): the footer has its own logo and links. Read straight from the footer's box on
+  // scroll, so it never goes stale.
+  useEffect(() => {
+    const el = ref.current!;
+    const html = document.documentElement;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const header = document.querySelector<HTMLElement>(".header");
+      const line = Math.max(header?.offsetHeight ?? 50, 0.4 * window.innerHeight);
+      if (el.getBoundingClientRect().top <= line) html.dataset.footer = "";
+      else delete html.dataset.footer;
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      delete html.dataset.footer;
+    };
+  }, []);
   const go = (target: string) => (e: MouseEvent) => {
     e.preventDefault();
     goTo(target);
@@ -165,7 +193,12 @@ export function Footer({ onContact }: { onContact: () => void }) {
   return (
     <footer className="ft" ref={ref} data-theme="dark">
       <div className="ft__top">
+        {/* the logo at the top; the headline and its buttons at the bottom, level with the map's foot */}
         <div className="ft__lead">
+          <Link prefetch={false} href="/" className="ft__brand" aria-label={LEGAL_NAME} onClick={go("/")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-on-dark.png" alt={LEGAL_NAME} className="ft__logo" />
+          </Link>
           <p className="ft__headline">
             <Lines lines={footer.headline} />
           </p>
@@ -177,10 +210,6 @@ export function Footer({ onContact }: { onContact: () => void }) {
               <Arrow dir="up" />
             </button>
           </div>
-          <Link href="/" className="ft__brand" aria-label={LEGAL_NAME} onClick={go("/")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-on-dark.png" alt={LEGAL_NAME} className="ft__logo" />
-          </Link>
         </div>
         {/* the map takes the wheel only once clicked, so scrolling past it still scrolls the page */}
         <div className={`ft__map${mapOn ? " is-on" : ""}`} onClick={() => setMapOn(true)} onMouseLeave={() => setMapOn(false)}>
@@ -194,7 +223,7 @@ export function Footer({ onContact }: { onContact: () => void }) {
           <ul className="ft__list">
             {menu.map((m) => (
               <li key={m.num}>
-                <Link href={m.target} className="ft__nav" onClick={go(m.target)}>
+                <Link prefetch={false} href={m.target} className="ft__nav" onClick={go(m.target)}>
                   {m.label}
                 </Link>
               </li>
@@ -210,8 +239,8 @@ export function Footer({ onContact }: { onContact: () => void }) {
           <p className="t-small t-grey ft__label">{footer.products}</p>
           <ul className="ft__list">
             {location.cards.map((c) => (
-              <li key={c.title.join(" ")}>
-                <Link href="/#plant" className="ft__nav" onClick={go("/#plant")}>
+              <li key={c.slug}>
+                <Link prefetch={false} href={`/products/${c.slug}`} className="ft__nav" onClick={go(`/products/${c.slug}`)}>
                   {c.title.join(" ")}
                 </Link>
               </li>

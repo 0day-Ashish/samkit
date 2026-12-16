@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import { comfort, products, rnd } from "../content";
+import { useLayoutEffect, useRef } from "react";
+import { comfort, rnd } from "../content";
 import { gsap, u } from "../scroll";
-import { Dot, Icon, Lines, Panel, Ph, Plus, useAutoHeader, useScene } from "../ui";
+import { Dot, Icon, Lines, Panel, Ph, useAutoHeader, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 
@@ -13,20 +13,6 @@ function titleIn(tl: gsap.core.Timeline, q: (s: string) => Element[], bg: string
   tl.fromTo(q(bg), { scale: 1.22 }, { scale: 1, duration: 0.16 * k }, 0)
     .fromTo(q(panel), { y: () => vh() * 0.62 }, { y: 0, duration: 0.11 * k, ease: "power2.out" }, 0.02 * k)
     .fromTo(q(`${panel} .chap__in`), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.06 * k, stagger: 0.012 * k }, 0.08 * k);
-}
-
-function reveal(tl: gsap.core.Timeline, q: (s: string) => Element[], layer: string, at: number, d = 0.1) {
-  tl.fromTo(q(layer), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: d, ease: "power2.inOut" }, at).fromTo(
-    q(`${layer} .ph`),
-    { scale: 1.25 },
-    { scale: 1, duration: d * 2.2 },
-    at,
-  );
-}
-
-/** slides an element up from fully below the screen (so no edge peeks in before it rises) */
-function rise(tl: gsap.core.Timeline, q: (s: string) => Element[], el: string, at: number, d = 0.08) {
-  tl.fromTo(q(el), { y: () => vh() }, { y: 0, duration: d, ease: "power2.out" }, at);
 }
 
 /** Navy / white chapter panel with big title, number dot, kicker and body */
@@ -58,57 +44,6 @@ function Chapter({
       </p>
       <p className="t-text chap__body chap__in">{body}</p>
     </Panel>
-  );
-}
-
-/* =========================================================================
-   PRODUCTS (architecture)
-   ========================================================================= */
-
-export function Products() {
-  const ref = useRef<HTMLElement>(null);
-  // the founders' message opens inside the white card, in place of the portrait
-  const [open, setOpen] = useState(false);
-  const msgId = useId();
-  // white stage, navy panel, photo layer, white quote card
-  useAutoHeader(ref, [".prod__chap", ".prod__l3"], [".prod__quote"]);
-  useScene(
-    ref,
-    (tl, q) => {
-      // section is 480vh (was 680vh with a middle image stage); k keeps the same scroll pace
-      const k = 680 / 480;
-      titleIn(tl, q, ".prod__bg", ".prod__chap", k);
-      reveal(tl, q, ".prod__l3", 0.26 * k, 0.1 * k);
-      rise(tl, q, ".prod__quote", 0.36 * k, 0.1 * k);
-      tl.fromTo(q(".prod__quote .quote__in"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 * k, stagger: 0.015 * k }, 0.42 * k);
-    },
-    [0.18 * (680 / 480), 0.56 * (680 / 480)],
-  );
-  return (
-    <section className="prod scene under" ref={ref} id="products" data-theme="dark">
-      <div className="scene__sticky">
-        <Ph pic={products.image} className="prod__bg fill" />
-        <Chapter title={products.title} num={products.num} kicker={products.kicker} body={products.body} theme="dark" side="left" tab={0} className="prod__chap" />
-        <div className="prod__l3 fill">
-          <Ph pic={products.quote.image} className="fill" />
-        </div>
-        <Panel side="left" theme="light" tab="calc(var(--u) * 334)" step="calc(var(--u) * 54)" className={`prod__quote quote${open ? " quote--open" : ""}`}>
-          <p className="t-text quote__name quote__in">
-            <Lines lines={products.quote.name} />
-          </p>
-          <Ph pic={products.quote.thumb} className="quote__thumb quote__in" label={false} />
-          <p className="t-text quote__msg" id={msgId} aria-hidden={!open} data-lenis-prevent>
-            {products.quote.text}
-          </p>
-          <button className="quote__cta quote__in" aria-expanded={open} aria-controls={msgId} onClick={() => setOpen((o) => !o)}>
-            <span className="t-small">{open ? products.quote.close : <Lines lines={products.quote.cta} />}</span>
-            <i className="roundbtn">
-              <Plus />
-            </i>
-          </button>
-        </Panel>
-      </div>
-    </section>
   );
 }
 

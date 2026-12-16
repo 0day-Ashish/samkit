@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { contact, footer, LEGAL_NAME, menu, nav } from "./content";
+import { contact, footer, LEGAL_NAME, location, menu, nav, productPage } from "./content";
 import { getLenis, goTo, gsap, u } from "./scroll";
 import { Dot } from "./ui";
 
@@ -25,7 +25,7 @@ const LOGO_SPLIT = 308 / 467; // where the lettering starts, as a share of the f
 /** the lettering, fixed in the header next to the menu icon on every page */
 export function Brand() {
   return (
-    <Link href="/" className="brand" aria-label={LEGAL_NAME} onClick={(e) => { e.preventDefault(); goTo("/"); }}>
+    <Link prefetch={false} href="/" className="brand" aria-label={LEGAL_NAME} onClick={(e) => { e.preventDefault(); goTo("/"); }}>
       {/* the petal mark sits above the lettering; only the preloader shows it */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="brand__mark" src={LOGO_MARK} alt="" width={720} height={308} />
@@ -389,8 +389,28 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
               </a>
             </li>
           ))}
+          {/* the products' own pages, smaller, under the main links */}
+          <li className="cp__in mn__subrow" style={stagger(menu.length)}>
+            <span className="t-small t-grey">{productPage.kicker}</span>
+            <span className="mn__sub">
+              {location.cards.map((c) => (
+                <a
+                  key={c.slug}
+                  href={`/products/${c.slug}`}
+                  className="mn__sublink"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onClose();
+                    setTimeout(() => goTo(`/products/${c.slug}`), 500);
+                  }}
+                >
+                  {c.title.join(" ")}
+                </a>
+              ))}
+            </span>
+          </li>
         </ul>
-        <div className="mn__foot cp__in" style={stagger(menu.length)}>
+        <div className="mn__foot cp__in" style={stagger(menu.length + 1)}>
           <p className="t-small t-grey mn__contact">
             {contact.people.map((p) => (
               <a key={p.tel} href={`tel:${p.tel}`}>

@@ -66,10 +66,11 @@ export function ProductPage({ slug, onContact }: { slug: string; onContact: () =
 
 function ProductHero({ card, i, onContact }: { card: Card; i: number; onContact: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  useHeaderTheme(ref, "dark");
+  // white, like the overview under it: the header is navy over it
+  useHeaderTheme(ref, "light");
   return (
-    <section className="pd-hero pd-dark" ref={ref} id="top" data-theme="dark">
-      {/* the product on a soft light, with its number large and faint behind it */}
+    <section className="pd-hero" ref={ref} id="top" data-theme="light">
+      {/* the product on a soft shadow, with its number large and faint behind it */}
       <div className="pd-hero__stage">
         <span className="pd-hero__num" aria-hidden="true">
           {num(i)}
@@ -94,7 +95,7 @@ function ProductHero({ card, i, onContact }: { card: Card; i: number; onContact:
         </h1>
         <p className="t-text pd-hero__text">{card.text}</p>
         <div className="pd-hero__actions">
-          <button className="btn-white" onClick={onContact}>
+          <button className="btn-bite" onClick={onContact}>
             {productPage.quote}
           </button>
           <Link prefetch={false} href={ALL} className="pd-link t-small" onClick={go(ALL)}>

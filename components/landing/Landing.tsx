@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Brand, Contact, Cookie, Header, Menu, Preloader } from "./Chrome";
+import { Brand, CallUs, Contact, Cookie, Header, Menu, Preloader } from "./Chrome";
 import { pages } from "./content";
 import { initScroll, ScrollTrigger, scrollToTarget } from "./scroll";
-import { Hero, Idea } from "./sections/Intro";
+import { Faq } from "./sections/Faq";
+import { Founders, Hero, Idea } from "./sections/Intro";
 import { PageHead } from "./sections/Page";
 import { Closer, Location, Plan } from "./sections/Plant";
 import { ProductPage } from "./sections/Product";
@@ -15,8 +16,8 @@ export type PageId = "home" | "about" | "technology" | "product";
 
 /**
  * The site shell (header, menu, contact panel, smooth scroll, footer) around
- * one page's sections. The homepage is the short tour — intro, products,
- * the closer and vision box, contacts; the deeper material lives on /about and
+ * one page's sections. The homepage is the short tour — intro, the founders' message,
+ * products, the closer and vision box, FAQ, contacts; the deeper material lives on /about and
  * /technology, and each product has its own page (/products/<slug>, with `product` its slug).
  * Only the homepage plays the preloader.
  */
@@ -66,9 +67,11 @@ export default function Landing({ page = "home", product = "" }: { page?: PageId
           <>
             <Hero ready={ready} />
             <Idea />
+            <Founders />
             <Location />
             <Closer />
-            <TechMore />
+            <Faq onContact={openContact} />
+            <TechMore flow />
           </>
         )}
         {page === "about" && (
@@ -99,6 +102,7 @@ export default function Landing({ page = "home", product = "" }: { page?: PageId
       <Menu open={menuOpen} onClose={closeMenu} onContact={openContact} />
       <Contact open={contactOpen} onClose={closeContact} />
       <Cookie show={ready} />
+      <CallUs show={ready} />
     </>
   );
 }

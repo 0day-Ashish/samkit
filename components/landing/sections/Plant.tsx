@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useRef } from "react";
 import { closer, location, plan, productPage, products } from "../content";
 import { goTo, gsap, u } from "../scroll";
-import { Arrow, Counter, Dot, Icon, Lines, Panel, Ph, Plus, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
+import { Arrow, Counter, Dot, Icon, Lines, Panel, Ph, Segments, useAutoHeader, useHeaderTheme, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
 /** a point in the closer's 460vh of scroll, as a fraction of it */
@@ -26,8 +26,9 @@ function counterTo(tl: gsap.core.Timeline, q: (s: string) => Element[], scope: s
 
 export function Location() {
   const ref = useRef<HTMLElement>(null);
-  // white stage behind the navy product card
-  useAutoHeader(ref, [".loc__panel"]);
+  // a daylight photo of the plant's hall behind the white box, through all three product cards:
+  // both are light, so the header stays navy over them
+  useAutoHeader(ref, []);
   const n = location.cards.length;
 
   useScene(
@@ -45,15 +46,11 @@ export function Location() {
           { top: () => (window.innerWidth < 768 ? 0.3 * vh() : Math.max(0.12 * vh(), 76 * u())), duration: 0.1, ease: "power2.inOut" },
           0.22,
         )
-        .fromTo(q(".loc__slide[data-i='0']"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.1, ease: "power2.inOut" }, 0.22)
-        .fromTo(q(".loc__slide[data-i='0'] .ph"), { scale: 1.25 }, { scale: 1, duration: 0.2 }, 0.22)
         .fromTo(q(".loc__cardui"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.3);
       swap(tl, q, ".loc__c", 0, 0.29);
       tl.fromTo(q(".loc__panel .segments__fill[data-seg='0']"), { scaleX: 0 }, { scaleX: 1, duration: 0.2 }, 0.32);
       for (let i = 1; i < n; i++) {
         const at = 0.3 + i * 0.22;
-        tl.fromTo(q(`.loc__slide[data-i='${i}']`), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.09, ease: "power2.inOut" }, at)
-          .fromTo(q(`.loc__slide[data-i='${i}'] .ph`), { scale: 1.25 }, { scale: 1, duration: 0.2 }, at);
         swap(tl, q, ".loc__c", i, at);
         counterTo(tl, q, ".loc__panel", i, at + 0.03);
         tl.fromTo(q(`.loc__panel .segments__fill[data-seg='${i}']`), { scaleX: 0 }, { scaleX: 1, duration: 0.16 }, at + 0.04);
@@ -66,15 +63,10 @@ export function Location() {
     <section className="loc scene under" ref={ref} id="plant" data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={location.image} className="loc__bg0 fill" />
-        {location.cards.map((c, i) => (
-          <div className="loc__slide fill" data-i={i} key={i}>
-            <Ph pic={c.image} className="fill" />
-          </div>
-        ))}
-        <Panel side="right" tab="0px" step="calc(var(--u) * 80)" className="loc__panel" fit=".loc__title">
+        <Panel side="right" tab="0px" step="calc(var(--u) * 80)" theme="light" className="loc__panel" fit=".loc__title">
           <div className="loc__intro">
             <h2 className="t-h1 loc__title">{location.title}</h2>
-            <Dot n={location.num} className="loc__dot" />
+            <Dot n={location.num} className="loc__dot dot--dark" />
             <p className="t-small t-grey loc__kicker">
               <Lines lines={location.kicker} />
             </p>
@@ -128,15 +120,12 @@ export function Location() {
 }
 
 /* =========================================================================
-   CLOSER, then VISION: one white panel over a motion image; its text
-   changes from the closer to the vision (with the founders' message)
+   CLOSER, then VISION: one white panel over a photo of the plant; its text
+   changes from the closer to the vision, which gets a numbered title like "What we make"
    ========================================================================= */
 
 export function Closer() {
   const ref = useRef<HTMLElement>(null);
-  // the founders' message opens in the box, in place of the vision text
-  const [open, setOpen] = useState(false);
-  const msgId = useId();
   useHeaderTheme(ref, "dark");
   useScene(
     ref,
@@ -151,19 +140,19 @@ export function Closer() {
         .fromTo(q(".closer__panel"), { y: () => vh() * 0.75 }, { y: 0, duration: v(80), ease: "power2.out" }, 0)
         .fromTo(q(".closer__set--a .closer__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: v(28), stagger: { amount: v(40) }, ease: "power2.out" }, v(44))
         .fromTo(q(".closer__set--a .closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(20) }, v(50))
-        // the same box changes its text to the vision: the closer text lifts away, the vision text rises in
-        .call(() => setOpen(false), undefined, v(190))
+        // the same box changes to the vision: the closer text lifts away, the vision's numbered
+        // title (set like "What we make") and its text rise in
         .to(q(".closer__set--a .closer__line"), { yPercent: -100, autoAlpha: 0, duration: v(16), stagger: { amount: v(12) }, ease: "power2.in" }, v(190))
         .to(q(".closer__set--a .closer__label"), { autoAlpha: 0, duration: v(14) }, v(190))
+        .fromTo(q(".closer__head"), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: v(24), ease: "power2.out" }, v(212))
         .fromTo(q(".closer__set--b .closer__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: v(26), stagger: { amount: v(36) }, ease: "power2.out" }, v(220))
-        .fromTo(q(".closer__set--b .closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(18) }, v(224))
-        .fromTo(q(".closer__cta"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(16) }, v(270));
+        .fromTo(q(".closer__set--b .closer__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(18) }, v(224));
     },
     // the scroll slows where each text has fully come in
     [v460(150), v460(325)],
   );
   return (
-    <section className={`closer scene under${open ? " closer--open" : ""}`} ref={ref} data-theme="dark">
+    <section className="closer scene under" ref={ref} data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={closer.image} className="closer__bg fill" />
         <Panel side="left" tab="calc(var(--u) * 710)" step="calc(var(--u) * 56)" theme="light" className="closer__panel">
@@ -174,22 +163,14 @@ export function Closer() {
             <BoxText lead={closer.lead} text={closer.text} />
           </div>
           <div className="closer__set closer__set--b">
+            <div className="closer__head">
+              <Dot n={products.num} className="closer__dot dot--dark" />
+              <h2 className="t-h1 closer__title">{products.title}</h2>
+            </div>
             <p className="t-small t-grey closer__label">
               <Lines lines={products.kicker} />
             </p>
-            <BoxText lead={`${products.title}.`} text={products.body} />
-            <div className="closer__msg" id={msgId} aria-hidden={!open} data-lenis-prevent>
-              <p className="t-small t-grey closer__msgname">
-                <Lines lines={products.quote.name} />
-              </p>
-              <p className="closer__msgtext">{products.quote.text}</p>
-            </div>
-            <button className="closer__cta" aria-expanded={open} aria-controls={msgId} onClick={() => setOpen((o) => !o)}>
-              <span className="t-small">{open ? products.quote.close : <Lines lines={products.quote.cta} />}</span>
-              <i className="roundbtn">
-                <Plus />
-              </i>
-            </button>
+            <BoxText text={products.body} />
           </div>
         </Panel>
       </div>
@@ -197,13 +178,15 @@ export function Closer() {
   );
 }
 
-/** the box's big text: a grey lead set to the right, then the text, one mask per word so it wraps like a paragraph */
-function BoxText({ lead, text }: { lead: string; text: string }) {
+/** the box's big text: an optional grey lead set to the right, then the text, one mask per word so it wraps like a paragraph */
+function BoxText({ lead, text }: { lead?: string; text: string }) {
   return (
     <p className="t-h3 closer__text">
-      <span className="closer__mask closer__mask--lead">
-        <span className="closer__line t-grey closer__lead">{lead}</span>
-      </span>
+      {lead && (
+        <span className="closer__mask closer__mask--lead">
+          <span className="closer__line t-grey closer__lead">{lead}</span>
+        </span>
+      )}
       {text.split(" ").map((w, i) => (
         <span className="closer__mask closer__mask--word" key={i}>
           <span className="closer__line">{w}&nbsp;</span>

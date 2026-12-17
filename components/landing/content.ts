@@ -23,6 +23,8 @@ export const contact = {
     { name: "Samkit Jain", phone: "+91 76240 71955", tel: "+917624071955" },
     { name: "Yash Jain", phone: "+91 95589 16102", tel: "+919558916102" },
   ],
+  // the round call button fixed in the bottom-right corner of every page
+  call: { label: "Interested? Call Us", phone: "+91 70463 23030", tel: "+917046323030" },
 };
 
 export const nav = {
@@ -44,6 +46,20 @@ export const hero = {
   note: "Rubber powder, crumb rubber and granules, recovered from end-of-life tyres in Halol, Gujarat.",
 };
 
+/* the founders' message, in a white box after the intro (the statement with the wheel) */
+export const founders = {
+  num: 2,
+  title: "Founders",
+  label: ["A word from", "the founders"],
+  // short quote, drawn from the founders' own lines elsewhere on the site: to be approved by them
+  text: "Every tyre we take in should become a raw material for another industry. We put quality before profits: when you do things right, success follows.",
+  // drop the photos in public/images and put their paths in img (portrait crops, about 3:4)
+  people: [
+    { name: "Samkit Jain", role: "Co-founder", pic: { img: "", hint: "Photo: Samkit Jain", tone: "dark" } as Pic },
+    { name: "Yash Jain", role: "Co-founder", pic: { img: "", hint: "Photo: Yash Jain", tone: "dark" } as Pic },
+  ],
+};
+
 export const idea = {
   num: 1,
   label: ["A new generation of", "sustainable manufacturing."],
@@ -57,9 +73,10 @@ export const idea = {
 };
 
 export const location = {
-  num: 2,
+  num: 3,
   title: "What we make",
-  image: { img: "", hint: "Plant exterior / tyre stockpile: daylight", tone: "sky" } as Pic,
+  // behind the white box, through the intro and all three product cards
+  image: { img: "/images/loc-plant.webp", hint: "Inside the plant by day: the shredding line, rubber piles and bulk bags", tone: "sky" } as Pic,
   kicker: ["From discarded tyres", "to recycled rubber"],
   body: "Our focus is on processing discarded tyres into different forms of recycled rubber: dependable raw materials for industries looking for reliable recycled rubber solutions.",
   // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades.
@@ -169,10 +186,47 @@ export const location = {
 };
 
 export const closer = {
-  image: { img: "", hint: "Tyres in the recycling process: motion blur", tone: "steel" } as Pic,
+  // behind the white box, through both its texts (closer, then vision)
+  image: { img: "/images/closer-plant.webp", hint: "Tyre recycling plant by day: the plant building, shredder and conveyor, stacked tyres in the yard", tone: "steel" } as Pic,
   label: ["Bringing discarded tyres", "back into the resource cycle"],
   lead: "Waste is a resource.",
   text: "We aim to reduce waste, promote material recovery and support industries looking for reliable recycled rubber solutions.",
+};
+
+/* questions and answers, after the vision box. Draft answers, built only from what the site
+   already says (products, sizes, uses, process, address, contacts): to be approved by the client */
+export const faq = {
+  num: 5,
+  title: "FAQ",
+  label: ["Questions,", "answered"],
+  more: ["Can't find", "your answer?"],
+  cta: "Contact us",
+  items: [
+    {
+      q: "What do you make?",
+      a: "Three forms of recycled rubber: rubber powder (30–80 mesh), crumb rubber (3–8 mm) and rubber granules (1–3 mm). Each has its own page with its specifications and uses.",
+    },
+    {
+      q: "What are your products made from?",
+      a: "End-of-life tyres. They are shredded, the steel and fibre are separated out, and the rubber is granulated and ground to size.",
+    },
+    {
+      q: "Which industries use them?",
+      a: "Rubber powder goes into compounding, moulded products, mats and new rubber goods. Crumb rubber is used in road construction and rubber-modified bitumen. Granules go into sports surfaces, playgrounds and safety flooring.",
+    },
+    {
+      q: "Can I ask for a particular size?",
+      a: "The sizes on this site are our typical ranges. Tell us what your process needs and we will talk it through with you.",
+    },
+    {
+      q: "Where is your plant?",
+      a: "In GIDC Halol, Panchmahal, Gujarat. The full address and a map are at the bottom of this page.",
+    },
+    {
+      q: "How do I get a quote?",
+      a: "Send us a message with the contact form, write to info@twintyre.com or call +91 70463 23030. Tell us the product, the size and the quantity you need.",
+    },
+  ],
 };
 
 export const plan = {
@@ -184,20 +238,11 @@ export const plan = {
 };
 
 export const products = {
-  num: 3,
+  num: 4,
   title: "Vision",
   image: { img: "", hint: "Founders at the plant / stacked tyres", tone: "sky" } as Pic,
   kicker: ["Two brothers. One vision.", "A shared commitment to the future."],
   body: "Twintyre Carbonloop was founded with a common ambition: to build a progressive manufacturing business in the field of tyre recycling.",
-  quote: {
-    image: { img: "", hint: "Plant / product shot", tone: "sky" } as Pic,
-    thumb: { img: "", hint: "Founders portrait", tone: "light" } as Pic,
-    name: ["Samkit Jain & Yash Jain,", "Founders"],
-    cta: ["Word from", "the founders"],
-    // draft built from the founders' own lines elsewhere on the site: to be approved by them
-    text: "We started Twintyre Carbonloop because we believe end-of-life tyres should not simply become waste. With the right technology and responsible processes, every tyre we take in becomes a raw material for another industry. We have always put quality before profits: when you do things right, success follows. Our ambition is to build a progressive manufacturing business in Halol that creates meaningful employment and strengthens the economy.",
-    close: "Close",
-  },
 };
 
 export const rnd = {

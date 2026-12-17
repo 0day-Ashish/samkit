@@ -24,11 +24,14 @@
   --line: rgba(255, 255, 255, 0.22);
   --line-dark: rgba(7, 11, 32, 0.14);
   --pad: calc(var(--u) * 20);
+  /* inside a box: a wider margin than the boxes keep from the screen's edge */
+  --pad-in: calc(var(--u) * 52);
   --ease: cubic-bezier(0.7, 0, 0.3, 1);
 }
 @media (max-width: 767px) {
   :root {
     --u: calc(100vw / 720);
+    --pad-in: calc(var(--u) * 40);
   }
 }
 
@@ -200,6 +203,10 @@ a {
   position: absolute;
   --tab: 50%;
   --step: calc(var(--u) * 30);
+}
+/* everything inside a box takes the box's own margin (the box itself still sits var(--pad) from the edge) */
+.panel > * {
+  --pad: var(--pad-in);
 }
 .panel--dark {
   background: var(--navy);
@@ -426,6 +433,14 @@ html[data-footer] .header {
 html[data-footer] .brand__img {
   translate: 0 -240%;
 }
+/* scrolling down: the header and its lettering slide up the same way, and come back on the way up
+   (keyboard focus inside keeps them in view) */
+html[data-nav-hidden] .header:not(:focus-within) {
+  translate: 0 -100%;
+}
+html[data-nav-hidden] .brand:not(:focus-within) .brand__img {
+  translate: 0 -240%;
+}
 .header > *,
 .header__nav > * {
   pointer-events: auto;
@@ -541,6 +556,8 @@ html[data-logo="light"] .brand__img--light {
    cover it. */
 .hero .scene__sticky,
 .idea,
+.fnd .scene__sticky,
+.faq,
 .chs .scene__sticky,
 .tm,
 .pd-dark,
@@ -555,6 +572,8 @@ html[data-logo="light"] .brand__img--light {
 }
 .hero .scene__sticky::before,
 .idea::before,
+.fnd .scene__sticky::before,
+.faq::before,
 .chs .scene__sticky::before,
 .tm::before,
 .pd-dark::before,
@@ -721,6 +740,103 @@ html[data-logo="light"] .brand__img--light {
 }
 
 /* =========================================================================
+   Founders: after the intro, a white box with the founders' message
+   ========================================================================= */
+.fnd {
+  height: 360vh;
+  z-index: 3;
+}
+.fnd__panel {
+  left: var(--pad);
+  right: var(--pad);
+  top: calc(100vh * 150 / 900);
+  bottom: calc(var(--pad) + var(--tb));
+}
+.fnd__label {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--u) * 10);
+}
+/* the number and title: the size, weight and place of "What we make" */
+.fnd__head {
+  position: absolute;
+  right: var(--pad);
+  top: calc(var(--u) * 16);
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 46);
+}
+.fnd__dot {
+  flex: none;
+  margin-top: calc(var(--u) * 14);
+}
+.fnd__title {
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 80);
+}
+/* left: a portrait of each founder with the name under it; right: their short quote */
+.fnd__body {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: calc(var(--u) * 90);
+  align-items: end;
+}
+.fnd__people {
+  display: flex;
+  gap: calc(var(--u) * 20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fnd__person {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+}
+.fnd__photo {
+  /* as tall as the box allows under the title, never wider than 260 units */
+  width: min(calc(var(--u) * 260), calc((100vh - 100vh * 150 / 900 - var(--pad) * 2 - var(--tb) - var(--u) * 230) * 0.75));
+  aspect-ratio: 3 / 4;
+  margin-bottom: calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 6);
+}
+.fnd__text {
+  margin: 0;
+  max-width: calc(var(--u) * 720);
+  justify-self: end;
+  font-size: calc(var(--u) * 40);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.fnd__text p {
+  margin: 0;
+}
+.fnd__mask {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  /* room below the line for the tail of a Q or a comma, without changing the spacing */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.fnd__line {
+  display: block;
+}
+.fnd__mark {
+  display: block;
+  height: calc(var(--u) * 70);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(var(--u) * 150);
+  line-height: 0.82;
+  color: var(--grey-light);
+}
+
+/* =========================================================================
    Location / our products
    ========================================================================= */
 .loc {
@@ -729,12 +845,6 @@ html[data-logo="light"] .brand__img--light {
 }
 .loc .scene__sticky {
   background: var(--navy);
-}
-.loc__slide {
-  clip-path: inset(100% 0 0 0);
-}
-.loc__slide .ph {
-  transform-origin: 50% 100%;
 }
 .loc__panel {
   left: calc(var(--u) * 20);
@@ -767,6 +877,7 @@ html[data-logo="light"] .brand__img--light {
   line-height: 1.35;
 }
 .loc__cardui {
+  --in: var(--pad);
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -779,8 +890,8 @@ html[data-logo="light"] .brand__img--light {
 /* desktop: name + description in the left column, the product on the right */
 .loc__ctitle {
   position: absolute;
-  left: var(--pad);
-  top: calc(var(--u) * 26);
+  left: var(--in);
+  top: var(--in);
   font-size: calc(var(--u) * 64);
   line-height: 0.98;
   letter-spacing: -0.02em;
@@ -793,15 +904,15 @@ html[data-logo="light"] .brand__img--light {
   width: calc(var(--u) * 110);
   height: calc(var(--u) * 110);
   transform: translate(-50%, -50%);
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(7, 11, 32, 0.7);
 }
-/* the right two-thirds: a soft light, the card's number large and faint, the product in the middle */
+/* the right two-thirds: a soft pool of shade, the card's number large and faint, the product in the middle */
 .loc__stage {
   position: absolute;
   left: calc(var(--u) * 470);
-  right: var(--pad);
-  top: var(--pad);
-  bottom: calc(var(--u) * 96);
+  right: var(--in);
+  top: var(--in);
+  bottom: calc(var(--u) * 128);
   pointer-events: none;
 }
 .loc__stage::before {
@@ -812,7 +923,8 @@ html[data-logo="light"] .brand__img--light {
   width: 84%;
   aspect-ratio: 2;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(96, 116, 210, 0.3), rgba(96, 116, 210, 0.1) 55%, transparent);
+  /* a soft grey pool under the product on the white box */
+  background: radial-gradient(closest-side, rgba(7, 11, 32, 0.08), rgba(7, 11, 32, 0.03) 55%, transparent);
 }
 .loc__num {
   position: absolute;
@@ -822,7 +934,7 @@ html[data-logo="light"] .brand__img--light {
   line-height: 0.8;
   font-weight: 300;
   letter-spacing: -0.04em;
-  color: rgba(255, 255, 255, 0.05);
+  color: rgba(7, 11, 32, 0.05);
 }
 .loc__product {
   position: absolute;
@@ -838,14 +950,14 @@ html[data-logo="light"] .brand__img--light {
 /* description, then size and uses: at the bottom of the left column, the name at its top */
 .loc__cinfo {
   position: absolute;
-  left: var(--pad);
-  bottom: calc(var(--u) * 96);
+  left: var(--in);
+  bottom: calc(var(--u) * 128);
   width: calc(var(--u) * 400);
 }
 .loc__ctext {
   font-size: max(13px, calc(var(--u) * 16));
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(7, 11, 32, 0.7);
 }
 .loc__specs {
   margin: calc(var(--u) * 36) 0 0;
@@ -855,32 +967,32 @@ html[data-logo="light"] .brand__img--light {
   grid-template-columns: calc(var(--u) * 96) 1fr;
   gap: calc(var(--u) * 16);
   padding: calc(var(--u) * 13) 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(7, 11, 32, 0.14);
 }
 .loc__spec:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(7, 11, 32, 0.14);
 }
 .loc__spec dt {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(7, 11, 32, 0.5);
 }
 .loc__spec dd {
   margin: 0;
   font-size: max(12px, calc(var(--u) * 13));
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(7, 11, 32, 0.9);
 }
 .loc__seg {
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: calc(var(--u) * 58);
-  color: var(--white);
+  left: var(--in);
+  right: var(--in);
+  bottom: calc(var(--u) * 88);
+  color: var(--navy);
 }
 .loc__cnt {
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: calc(var(--u) * 14);
+  left: var(--in);
+  right: var(--in);
+  bottom: calc(var(--u) * 40);
 }
 
 /* =========================================================================
@@ -892,6 +1004,12 @@ html[data-logo="light"] .brand__img--light {
 }
 .closer .scene__sticky {
   background: var(--navy);
+}
+/* the plant photo: a soft shade along its top keeps the white header readable over sky and clouds */
+.closer__bg.ph:has(img)::after {
+  display: block;
+  background: linear-gradient(to bottom, rgba(7, 11, 32, 0.42), rgba(7, 11, 32, 0) 24%);
+  opacity: 1;
 }
 .closer__panel {
   left: var(--pad);
@@ -933,67 +1051,150 @@ html[data-logo="light"] .brand__img--light {
 .closer__set--a {
   pointer-events: none;
 }
-/* "word from the founders": the message takes the vision text's place, the plus turns into a cross */
-.closer__cta {
+/* the vision's title: the number, size, weight and place of "What we make", in the white box's ink */
+.closer__head {
   position: absolute;
   right: var(--pad);
-  top: calc(var(--u) * 10);
+  top: calc(var(--u) * 16);
   display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 12);
-  text-align: right;
+  align-items: flex-start;
+  gap: calc(var(--u) * 46);
 }
-.closer__cta .roundbtn {
-  width: calc(var(--u) * 30);
-  height: calc(var(--u) * 30);
+.closer__dot {
+  flex: none;
+  margin-top: calc(var(--u) * 14);
+}
+.closer__title {
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 80);
+}
+
+/* =========================================================================
+   FAQ: after the vision box, a white box over the graphite; it slides over
+   the vision box's stage, and the closing banner follows it in the flow
+   ========================================================================= */
+.faq {
+  position: relative;
+  z-index: 6;
+  min-height: 100vh;
+  padding: var(--pad);
+  color: var(--navy);
+}
+.faq__box {
+  position: relative;
+  min-height: calc(100vh - 2 * var(--pad));
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 840);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "label head"
+    "more list";
+  column-gap: calc(var(--u) * 80);
+  row-gap: calc(var(--u) * 90);
+  padding: calc(var(--u) * 16) var(--pad-in) var(--pad-in);
+}
+.faq__label {
+  grid-area: label;
+  align-self: start;
+  margin: calc(var(--u) * -6) 0 0;
+}
+/* the number and title, set like "What we make" */
+.faq__head {
+  grid-area: head;
+  justify-self: end;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 46);
+}
+.faq__dot {
+  flex: none;
+  margin-top: calc(var(--u) * 14);
+}
+.faq__title {
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 80);
+}
+.faq__list {
+  grid-area: list;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-dark);
+}
+.faq__item {
+  border-bottom: 1px solid var(--line-dark);
+}
+.faq__q {
+  margin: 0;
+  font: inherit;
+}
+.faq__btn {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 64) 1fr auto;
+  align-items: center;
+  width: 100%;
+  padding: calc(var(--u) * 26) 0;
+  text-align: left;
+}
+.faq__btn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 4px;
+}
+.faq__qtext {
+  padding-right: calc(var(--u) * 24);
+  font-size: max(14px, calc(var(--u) * 22));
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.faq__icon {
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 32);
   min-width: 24px;
   min-height: 24px;
+  transition: transform 0.5s var(--ease), rotate 0.5s var(--ease);
 }
-.closer--open .closer__cta .roundbtn {
-  transform: rotate(45deg);
+.faq__btn:hover .faq__icon {
+  transform: scale(1.12);
 }
-.closer__set--b .closer__text {
-  transition: opacity 0.45s var(--ease);
+/* open: the plus turns into a cross and the answer unfolds */
+.faq__item.is-open .faq__icon {
+  rotate: 45deg;
 }
-.closer--open .closer__set--b .closer__text {
-  opacity: 0;
+.faq__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.6s var(--ease), visibility 0s 0.6s;
 }
-.closer__msg {
-  position: absolute;
-  left: var(--pad);
-  right: calc(var(--u) * 80);
-  top: calc(var(--u) * 110);
-  bottom: var(--pad);
+.faq__item.is-open .faq__a {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.6s var(--ease), visibility 0s 0s;
+}
+.faq__ain {
+  min-height: 0;
+  overflow: hidden;
+}
+.faq__atext {
+  margin: 0;
+  max-width: calc(var(--u) * 700);
+  padding: 0 0 calc(var(--u) * 30) calc(var(--u) * 64);
+  /* darker than the site's grey, for reading on white */
+  color: rgba(7, 11, 32, 0.68);
+}
+.faq__more {
+  grid-area: more;
+  align-self: end;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  overflow-y: auto;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(calc(var(--u) * 14));
-  transition:
-    opacity 0.35s var(--ease),
-    transform 0.35s var(--ease),
-    visibility 0s 0.35s;
+  align-items: flex-start;
+  gap: calc(var(--u) * 22);
 }
-.closer--open .closer__msg {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 0.5s var(--ease) 0.15s,
-    transform 0.5s var(--ease) 0.15s,
-    visibility 0s;
-}
-.closer__msgname {
-  margin: 0 0 calc(var(--u) * 18);
-}
-.closer__msgtext {
+.faq__more p {
   margin: 0;
-  max-width: calc(var(--u) * 1100);
-  font-size: calc(var(--u) * 26);
-  line-height: 1.3;
-  letter-spacing: -0.005em;
 }
 
 /* =========================================================================
@@ -1116,20 +1317,6 @@ html[data-logo="light"] .brand__img--light {
 .panel--right .chap__body {
   left: calc(var(--u) * 690);
 }
-/* What-we-make stages: plain white instead of the sky */
-.loc__bg0,
-.loc__slide .ph {
-  background: var(--white) !important;
-}
-.loc__bg0::before,
-.loc__bg0::after,
-.loc__bg0 .ph__hint,
-.loc__slide .ph::before,
-.loc__slide .ph::after,
-.loc__slide .ph__hint {
-  display: none;
-}
-
 /* values (R&D) */
 .rnd {
   height: 520vh;
@@ -1385,6 +1572,8 @@ html[data-logo="light"] .brand__img--light {
 }
 /* swipeable card (replaces the plain white card) */
 .cs {
+  /* a box too: its caption and arrows keep the boxes' inner margin */
+  --pad: var(--pad-in);
   background: none !important;
   width: 100% !important;
   flex: 1 1 auto !important;
@@ -1450,11 +1639,13 @@ html[data-logo="light"] .brand__img--light {
 
 /* footer: a call to action and the logo, four columns, the legal row */
 .ft {
+  /* the footer keeps a wider margin at the sides than the page's boxes */
+  --ft-x: calc(var(--u) * 80);
   position: relative;
   z-index: 20;
   /* background: the shared graphite backdrop (see .tm above) */
   color: var(--white);
-  padding: var(--pad) var(--pad) calc(var(--u) * 24);
+  padding: var(--pad) var(--ft-x) calc(var(--u) * 24);
 }
 .ft__top {
   display: flex;
@@ -1504,7 +1695,8 @@ html[data-logo="light"] .brand__img--light {
 /* the plant on a map, darkened to sit in the navy footer */
 .ft__map {
   position: relative;
-  flex: 0 0 calc(var(--u) * 690);
+  /* half the row less half the gap: its left edge lines up with the third column below */
+  flex: 0 0 calc((100% - var(--pad)) / 2);
   min-height: calc(var(--u) * 340);
   overflow: hidden;
   background: var(--navy-2);
@@ -1927,7 +2119,8 @@ html[data-logo="light"] .brand__img--light {
 }
 .ft__row {
   display: grid;
-  grid-template-columns: calc(var(--u) * 710) 1fr auto;
+  /* the privacy link starts where the third column (and the map) does */
+  grid-template-columns: calc(50% + var(--pad) / 2) 1fr auto;
   margin-top: calc(var(--u) * 64);
 }
 .ft__privacy:hover,
@@ -1978,6 +2171,113 @@ html[data-logo="light"] .brand__img--light {
   margin-top: calc(var(--u) * 20);
   width: calc(var(--u) * 200);
 }
+/* ---------- call button: fixed in the bottom-right corner of every page ---------- */
+.call {
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--pad);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(var(--u) * 10));
+  transition: transform 0.9s var(--ease), opacity 0.6s var(--ease);
+}
+.call.is-hidden {
+  transform: translateY(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* the label; hovering it swaps in the number */
+.call__label {
+  display: block;
+  padding: max(8px, calc(var(--u) * 9)) max(14px, calc(var(--u) * 16));
+  border-radius: 999px;
+  /* white, like the site's other buttons: most of the page under it is dark */
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid rgba(7, 11, 32, 0.08);
+  font-size: max(10px, calc(var(--u) * 12));
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(7, 11, 32, 0.25);
+}
+/* the two texts share one cell, clipped to it (not to the pill's padding) */
+.call__in {
+  display: grid;
+  overflow: hidden;
+}
+.call__txt {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: transform 0.5s var(--ease);
+}
+.call__txt--num {
+  transform: translateY(140%);
+}
+.call:hover .call__txt,
+.call:focus-visible .call__txt {
+  transform: translateY(-140%);
+}
+.call:hover .call__txt--num,
+.call:focus-visible .call__txt--num {
+  transform: translateY(0);
+}
+.call:focus-visible {
+  outline: none;
+}
+.call:focus-visible .call__btn {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+.call__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(52px, calc(var(--u) * 60));
+  height: max(52px, calc(var(--u) * 60));
+  border-radius: 50%;
+  background: #3daa4f;
+  color: var(--white);
+  box-shadow: 0 10px 28px rgba(7, 11, 32, 0.3);
+  transition: transform 0.5s var(--ease), background-color 0.4s var(--ease);
+}
+.call:hover .call__btn {
+  transform: scale(1.06);
+  background: #36994a;
+}
+/* a soft ring that keeps spreading out from the button */
+.call__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: #3daa4f;
+  animation: call-ring 2.8s ease-out infinite;
+}
+@keyframes call-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+.call__icon {
+  width: 44%;
+  height: 44%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .call__btn::before {
+    display: none;
+  }
+}
+
 .cookie {
   --notch: max(14px, calc(var(--u) * 20));
   position: fixed;
@@ -2018,6 +2318,70 @@ html[data-logo="light"] .brand__img--light {
    Phones: same scenes, stacked layout
    ========================================================================= */
 @media (max-width: 767px) {
+  /* founders: the label under the title, the quote over the two photos */
+  .fnd__title {
+    font-size: calc(var(--u) * 72);
+  }
+  .fnd__label {
+    top: calc(var(--u) * 80 + 28px);
+  }
+  .fnd__body {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+  .fnd__text {
+    grid-row: 1;
+    justify-self: start;
+    max-width: none;
+    font-size: calc(var(--u) * 32);
+  }
+  .fnd__mark {
+    display: none;
+  }
+  .fnd__people {
+    gap: 12px;
+  }
+  .fnd__person {
+    flex: 1;
+  }
+  .fnd__photo {
+    width: 100%;
+    max-height: 28vh;
+    aspect-ratio: 4 / 5;
+  }
+  /* FAQ: one column, label and title on top */
+  .faq__box {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "label head"
+      "list list"
+      "more more";
+    row-gap: 36px;
+  }
+  .faq__label {
+    margin-top: 0;
+  }
+  .faq__title {
+    font-size: calc(var(--u) * 72);
+  }
+  .faq__btn {
+    grid-template-columns: 32px 1fr auto;
+    padding: 16px 0;
+  }
+  .faq__qtext {
+    font-size: 14px;
+  }
+  /* (.faq: outranks the phones' .t-text size, set further down) */
+  .faq .faq__atext {
+    padding: 0 0 18px 32px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  /* the call button alone, without its label */
+  .call__label {
+    display: none;
+  }
   .plan__card {
     left: auto;
     right: var(--pad);
@@ -2062,22 +2426,23 @@ html[data-logo="light"] .brand__img--light {
     inset: 0;
   }
   .loc__stage::before {
-    top: 47%;
+    top: var(--py, 34%);
     width: 110%;
   }
   .loc__num {
     right: auto;
-    left: var(--pad);
-    top: var(--pad);
+    left: var(--in);
+    top: var(--in);
     font-size: 96px;
   }
+  /* between the number and the description, clear of both */
   .loc__product {
     width: 86%;
-    max-height: calc(100% - 170px);
+    max-height: 32%;
   }
   .loc__cinfo {
     width: auto;
-    right: var(--pad);
+    right: var(--in);
   }
   /* in normal flow, so no offset: it fills the padded row */
   .tm__card {
@@ -2139,6 +2504,7 @@ html[data-logo="light"] .brand__img--light {
     margin-top: 40px;
   }
   .ft {
+    --ft-x: calc(var(--u) * 40);
     clip-path: none;
     margin-top: 0;
   }
@@ -3143,7 +3509,7 @@ html[data-logo="light"] .brand__img--light {
 }
 .loc__more {
   margin-top: calc(var(--u) * 22);
-  color: var(--white);
+  color: var(--navy);
 }
 /* the menu's product links, under the main ones */
 .mn__subrow {
@@ -3166,23 +3532,31 @@ html[data-logo="light"] .brand__img--light {
   color: var(--grey);
 }
 
-.pd-hero,
 .pd-uses,
 .pd-more {
   position: relative;
   color: var(--white);
 }
+.pd-hero,
 .pd-over,
 .pd-steps {
   position: relative;
   background: var(--white);
   color: var(--navy);
 }
+/* one margin on both sides of every product page section, the same as the footer's */
+.pd-hero,
 .pd-over,
 .pd-uses,
 .pd-steps,
 .pd-more {
-  padding: calc(var(--u) * 140) var(--pad) calc(var(--u) * 150) calc(var(--u) * 140);
+  --pd-x: calc(var(--u) * 80);
+}
+.pd-over,
+.pd-uses,
+.pd-steps,
+.pd-more {
+  padding: calc(var(--u) * 140) var(--pd-x) calc(var(--u) * 150);
 }
 .pd-label {
   margin-bottom: calc(var(--u) * 26);
@@ -3194,7 +3568,7 @@ html[data-logo="light"] .brand__img--light {
   padding-bottom: calc(var(--u) * 20);
 }
 
-/* opening screen: copy at the bottom left, the product large on the right, key specs along the bottom */
+/* opening screen, white: copy at the bottom left, the product large on the right, key specs along the bottom */
 .pd-hero {
   height: 100vh;
   height: 100svh;
@@ -3204,7 +3578,7 @@ html[data-logo="light"] .brand__img--light {
 .pd-hero__stage {
   position: absolute;
   left: calc(var(--u) * 640);
-  right: var(--pad);
+  right: var(--pd-x);
   top: calc(var(--u) * 80);
   bottom: calc(var(--u) * 150);
 }
@@ -3216,7 +3590,8 @@ html[data-logo="light"] .brand__img--light {
   width: 92%;
   aspect-ratio: 1.8;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(96, 116, 210, 0.32), rgba(96, 116, 210, 0.1) 55%, transparent);
+  /* a soft grey pool under the product, as on the white product cards */
+  background: radial-gradient(closest-side, rgba(7, 11, 32, 0.08), rgba(7, 11, 32, 0.03) 55%, transparent);
   animation: nf-fade 1.4s var(--ease) 0.2s both;
 }
 .pd-hero__num {
@@ -3227,7 +3602,7 @@ html[data-logo="light"] .brand__img--light {
   line-height: 0.8;
   font-weight: 300;
   letter-spacing: -0.04em;
-  color: rgba(255, 255, 255, 0.05);
+  color: rgba(7, 11, 32, 0.05);
 }
 .pd-hero__product {
   position: absolute;
@@ -3248,17 +3623,17 @@ html[data-logo="light"] .brand__img--light {
 }
 .pd-hero__in {
   position: absolute;
-  left: calc(var(--u) * 140);
+  left: var(--pd-x);
   bottom: calc(calc(var(--u) * 190) + var(--tb));
   width: calc(var(--u) * 500);
 }
 .pd-hero__kicker {
   margin-bottom: calc(var(--u) * 28);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(7, 11, 32, 0.6);
   animation: nf-rise 1s var(--ease) 0.15s both;
 }
 .pd-hero__kicker a:hover {
-  color: var(--white);
+  color: var(--navy);
 }
 .pd-hero__title {
   display: block;
@@ -3268,7 +3643,7 @@ html[data-logo="light"] .brand__img--light {
   width: calc(var(--u) * 420);
   font-size: max(13px, calc(var(--u) * 16));
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(7, 11, 32, 0.72);
   animation: nf-rise 1s var(--ease) 0.5s both;
 }
 .pd-hero__actions {
@@ -3280,8 +3655,8 @@ html[data-logo="light"] .brand__img--light {
 }
 .pd-hero__specs {
   position: absolute;
-  left: calc(var(--u) * 140);
-  right: var(--pad);
+  left: var(--pd-x);
+  right: var(--pd-x);
   bottom: calc(calc(var(--u) * 40) + var(--tb));
   display: grid;
   grid-template-columns: calc(var(--u) * 480) 1fr;
@@ -3294,14 +3669,14 @@ html[data-logo="light"] .brand__img--light {
   grid-template-columns: calc(var(--u) * 110) 1fr;
   gap: calc(var(--u) * 16);
   padding-top: calc(var(--u) * 14);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid var(--line-dark);
 }
 .pd-hero__specs dt {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(7, 11, 32, 0.55);
 }
 .pd-hero__specs dd {
   margin: 0;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
 }
 
 /* overview: a statement, then the description beside the full specification */
@@ -3487,7 +3862,7 @@ html[data-logo="light"] .brand__img--light {
   .pd-uses,
   .pd-steps,
   .pd-more {
-    padding: 72px var(--pad) 84px;
+    padding: 72px var(--pd-x) 84px;
   }
   .pd-title {
     margin-bottom: 36px;
@@ -3503,7 +3878,14 @@ html[data-logo="light"] .brand__img--light {
     flex-direction: column;
     height: auto;
     min-height: 100svh;
-    padding: 96px var(--pad) 28px;
+    padding: 96px var(--pd-x) 28px;
+  }
+  .pd-hero,
+  .pd-over,
+  .pd-uses,
+  .pd-steps,
+  .pd-more {
+    --pd-x: calc(var(--u) * 40);
   }
   .pd-hero__in,
   .pd-hero__specs {
@@ -3687,8 +4069,8 @@ html[data-logo="light"] .brand__img--light {
   }
   .loc__ctitle {
     left: auto;
-    right: var(--pad);
-    top: calc(var(--u) * 14);
+    right: var(--in);
+    top: var(--in);
     text-align: right;
     font-size: 18px;
     line-height: 1.3;
@@ -3697,10 +4079,16 @@ html[data-logo="light"] .brand__img--light {
   }
   .loc__product {
     left: 50%;
-    top: 47%;
+    top: var(--py, 34%);
   }
   .loc__cinfo {
-    bottom: calc(var(--u) * 82);
+    bottom: calc(var(--u) * 112);
+  }
+  .loc__seg {
+    bottom: calc(var(--u) * 76);
+  }
+  .loc__cnt {
+    bottom: calc(var(--u) * 34);
   }
   .loc__specs {
     margin-top: 14px;
@@ -3714,21 +4102,15 @@ html[data-logo="light"] .brand__img--light {
     font-size: 14px;
   }
 
-  /* closer */
-  .closer__text,
-  .closer__msg {
+  /* closer: as in "What we make", the title takes the top row and the kicker goes under it */
+  .closer__text {
     right: var(--pad);
   }
-  .closer__msg {
-    top: 96px;
+  .closer__title {
+    font-size: calc(var(--u) * 72);
   }
-  .closer__msgtext {
-    font-size: 17px;
-  }
-  /* the founders' button under the kicker, clear of it */
-  .closer__cta {
-    top: auto;
-    bottom: calc(100% - 96px);
+  .closer__set--b .closer__label {
+    top: calc(var(--u) * 80 + 28px);
   }
 
   /* chapter panels */
@@ -3891,9 +4273,12 @@ html[data-logo="light"] .brand__img--light {
 /* the smallest phones: the full name needs the whole header row */
 /* short phones: the product card keeps only the size, the founders' message gets a little smaller */
 @media (max-width: 767px) and (max-height: 720px) {
+  .loc__stage {
+    --py: 37%;
+  }
   .loc__product {
-    top: 40%;
     width: 76%;
+    max-height: 34%;
   }
   .loc__spec + .loc__spec {
     display: none;

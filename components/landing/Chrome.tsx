@@ -296,6 +296,31 @@ export function Preloader({ onDone }: { onDone: () => void }) {
    ========================================================================= */
 
 export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: () => void }) {
+  // scrolling down slides the header (and the lettering) up out of sight, scrolling up brings it back;
+  // not over the first screen, where the hero lifts the logo into the header
+  useEffect(() => {
+    const html = document.documentElement;
+    let last = window.scrollY;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const d = y - last;
+      if (Math.abs(d) < 8) return; // let small steps add up, so slow scrolling still counts
+      last = y;
+      if (d > 0 && y > window.innerHeight) html.dataset.navHidden = "";
+      else delete html.dataset.navHidden;
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      delete html.dataset.navHidden;
+    };
+  }, []);
   return (
     <header className="header">
       <button className="header__burger header__item" onClick={onMenu} aria-label="Open menu">
@@ -490,6 +515,33 @@ export function Contact({ open, onClose }: { open: boolean; onClose: () => void 
         </form>
       )}
     </SlidePanel>
+  );
+}
+
+/* =========================================================================
+   Call button: fixed in the bottom-right corner of every page, a green round
+   phone button with its label beside it; hovering the label shows the number
+   ========================================================================= */
+
+export function CallUs({ show }: { show: boolean }) {
+  const { label, phone, tel } = contact.call;
+  return (
+    <a href={`tel:${tel}`} className={`call ${show ? "" : "is-hidden"}`} aria-label={`${label} ${phone}`}>
+      <span className="call__label" aria-hidden="true">
+        <span className="call__in">
+          <span className="call__txt">{label}</span>
+          <span className="call__txt call__txt--num">{phone}</span>
+        </span>
+      </span>
+      <span className="call__btn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="call__icon">
+          <path
+            fill="currentColor"
+            d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.98.98 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"
+          />
+        </svg>
+      </span>
+    </a>
   );
 }
 

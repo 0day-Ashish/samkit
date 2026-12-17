@@ -64,7 +64,9 @@ export function Panel({
       el.appendChild(probe);
       const basePx = probe.offsetWidth;
       probe.remove();
-      const need = t.offsetWidth + 110 * (window.innerWidth / (window.innerWidth < 768 ? 720 : 1440));
+      // the title's width plus its inset from the box's edge, plus room for the number beside it
+      const inset = parseFloat(getComputedStyle(t)[side === "right" ? "right" : "left"]) || 0;
+      const need = t.offsetWidth + inset + 90 * (window.innerWidth / (window.innerWidth < 768 ? 720 : 1440));
       el.style.setProperty("--tab", `${Math.max(basePx, need)}px`);
     };
     apply();
@@ -78,7 +80,7 @@ export function Panel({
     window.addEventListener("resize", onResize);
     document.fonts?.ready.then(apply);
     return () => window.removeEventListener("resize", onResize);
-  }, [fit, tab, ref]);
+  }, [fit, tab, side, ref]);
   return (
     <div
       ref={ref}

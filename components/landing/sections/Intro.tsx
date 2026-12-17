@@ -1,10 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { hero, idea } from "../content";
+import { founders, hero, idea } from "../content";
 import { heroBand, heroLogoY } from "../Chrome";
 import { gsap, ScrollTrigger, scrollToTarget, u } from "../scroll";
-import { Arrow, Dot, Lines, Ph, useHeaderTheme, useScene } from "../ui";
+import { Arrow, Dot, Lines, Panel, Ph, useHeaderTheme, useScene } from "../ui";
 import { Wheel } from "../Wheel";
 
 /* =========================================================================
@@ -99,6 +99,73 @@ export function Hero({ ready }: { ready: boolean }) {
             <Arrow dir="down" />
           </button>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================================
+   FOUNDERS — after the intro: its graphite stage slides over the intro's end,
+   a white box rises, the two founders' photos come up, then their short quote word by word
+   ========================================================================= */
+
+export function Founders() {
+  const ref = useRef<HTMLElement>(null);
+  useHeaderTheme(ref, "dark");
+  useScene(
+    ref,
+    (tl, q) => {
+      // timed in vh of scroll: the scene is 360vh, so it scrolls 260vh, and the next section
+      // starts sliding over the box for the last 100vh; the message has settled before that
+      const v = (n: number) => n / 260;
+      // every word starts hidden (a staggered fromTo only puts its first word in the "from" state up front)
+      gsap.set(q(".fnd__line"), { yPercent: 100, autoAlpha: 0 });
+      tl.fromTo(q(".fnd__panel"), { y: () => window.innerHeight * 0.75 }, { y: 0, duration: v(60), ease: "power2.out" }, 0)
+        .fromTo(q(".fnd__head"), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: v(22), ease: "power2.out" }, v(26))
+        .fromTo(q(".fnd__label"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(18) }, v(34))
+        .fromTo(q(".fnd__person"), { autoAlpha: 0, y: () => 40 * u() }, { autoAlpha: 1, y: 0, duration: v(22), stagger: v(10), ease: "power2.out" }, v(40))
+        .fromTo(q(".fnd__mark"), { autoAlpha: 0 }, { autoAlpha: 1, duration: v(14) }, v(56))
+        .fromTo(q(".fnd__line"), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: v(18), stagger: { amount: v(40) }, ease: "power2.out" }, v(60));
+    },
+    // the scroll slows once the whole message is in
+    [124 / 260],
+  );
+
+  return (
+    <section className="fnd scene under" ref={ref} id="founders" data-theme="dark">
+      <div className="scene__sticky">
+        <Panel side="left" tab="calc(var(--u) * 710)" step="calc(var(--u) * 56)" theme="light" className="fnd__panel">
+          <p className="t-small t-grey fnd__label">
+            <Lines lines={founders.label} />
+          </p>
+          <div className="fnd__head">
+            <Dot n={founders.num} className="fnd__dot dot--dark" />
+            <h2 className="t-h1 fnd__title">{founders.title}</h2>
+          </div>
+          <div className="fnd__body">
+            <ul className="fnd__people">
+              {founders.people.map((p) => (
+                <li className="fnd__person" key={p.name}>
+                  <Ph pic={p.pic} className="fnd__photo" />
+                  <span className="t-text fnd__name">{p.name}</span>
+                  <span className="t-small t-grey fnd__role">{p.role}</span>
+                </li>
+              ))}
+            </ul>
+            <blockquote className="fnd__text">
+              <span className="fnd__mark" aria-hidden="true">
+                &ldquo;
+              </span>
+              <p>
+                {founders.text.split(" ").map((w, i) => (
+                  <span className="fnd__mask" key={i}>
+                    <span className="fnd__line">{w}&nbsp;</span>
+                  </span>
+                ))}
+              </p>
+            </blockquote>
+          </div>
+        </Panel>
       </div>
     </section>
   );

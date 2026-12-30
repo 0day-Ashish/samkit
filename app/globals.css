@@ -3780,7 +3780,7 @@ html[data-logo="light"] .brand__img--light {
   color: rgba(255, 255, 255, 0.82);
 }
 
-/* how it's made: a picture for each stage, joined by arrows, ending on the product itself */
+/* how it's made: a picture for each stage, joined by arrows; the last one shows the product itself */
 .pd-steps__head {
   display: flex;
   justify-content: space-between;

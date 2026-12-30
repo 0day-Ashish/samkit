@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { contact, footer, LEGAL_NAME, location, menu, nav, productPage } from "./content";
 import { getLenis, goTo, gsap, u } from "./scroll";
@@ -296,6 +297,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
    ========================================================================= */
 
 export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: () => void }) {
+  const path = usePathname();
   // scrolling down slides the header (and the lettering) up out of sight, scrolling up brings it back;
   // not over the first screen, where the hero lifts the logo into the header
   useEffect(() => {
@@ -327,7 +329,23 @@ export function Header({ onMenu, onContact }: { onMenu: () => void; onContact: (
         <i />
         <i />
       </button>
-      <nav className="header__nav">
+      <nav className="header__nav" aria-label="Main">
+        {nav.tabs.map((t) => (
+          <Link
+            key={t.target}
+            prefetch={false}
+            href={t.target}
+            className="header__link header__item header__tab"
+            aria-current={t.target === path ? "page" : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab / window
+              e.preventDefault();
+              goTo(t.target);
+            }}
+          >
+            {t.label}
+          </Link>
+        ))}
         <button className="header__link header__item header__contact" onClick={onContact}>
           {nav.contact}
         </button>
@@ -414,8 +432,30 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
               </a>
             </li>
           ))}
+          {/* the homepage sections, where the screen is too narrow for the header's tabs */}
+          <li className="cp__in mn__subrow mn__sections" style={stagger(menu.length)}>
+            <span className="t-small t-grey">{nav.sections}</span>
+            <span className="mn__sub">
+              {nav.tabs
+                .filter((t) => t.target.startsWith("/#"))
+                .map((t) => (
+                  <a
+                    key={t.target}
+                    href={t.target}
+                    className="mn__sublink"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onClose();
+                      setTimeout(() => goTo(t.target), 500);
+                    }}
+                  >
+                    {t.label}
+                  </a>
+                ))}
+            </span>
+          </li>
           {/* the products' own pages, smaller, under the main links */}
-          <li className="cp__in mn__subrow" style={stagger(menu.length)}>
+          <li className="cp__in mn__subrow" style={stagger(menu.length + 1)}>
             <span className="t-small t-grey">{productPage.kicker}</span>
             <span className="mn__sub">
               {location.cards.map((c) => (
@@ -435,7 +475,7 @@ export function Menu({ open, onClose, onContact }: { open: boolean; onClose: () 
             </span>
           </li>
         </ul>
-        <div className="mn__foot cp__in" style={stagger(menu.length + 1)}>
+        <div className="mn__foot cp__in" style={stagger(menu.length + 2)}>
           <p className="t-small t-grey mn__contact">
             {contact.people.map((p) => (
               <a key={p.tel} href={`tel:${p.tel}`}>

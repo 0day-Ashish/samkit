@@ -60,7 +60,7 @@ export function Location() {
   );
 
   return (
-    <section className="loc scene under" ref={ref} id="plant" data-theme="dark">
+    <section className="loc scene under" ref={ref} id="plant" data-rest={0.17} data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={location.image} className="loc__bg0 fill" />
         <Panel side="right" tab="0px" step="calc(var(--u) * 80)" theme="light" className="loc__panel" fit=".loc__title">
@@ -152,7 +152,7 @@ export function Closer() {
     [v460(150), v460(325)],
   );
   return (
-    <section className="closer scene under" ref={ref} data-theme="dark">
+    <section className="closer scene under" ref={ref} id="vision" data-rest={v460(325)} data-theme="dark">
       <div className="scene__sticky">
         <Ph pic={closer.image} className="closer__bg fill" />
         <Panel side="left" tab="calc(var(--u) * 710)" step="calc(var(--u) * 56)" theme="light" className="closer__panel">
@@ -206,12 +206,14 @@ export function Plan() {
   useScene(
     ref,
     (tl, q) => {
-      tl.fromTo(q(".plan__model"), { scale: 0.72, yPercent: 18, rotate: -4 }, { scale: 1, yPercent: 0, rotate: 0, duration: 0.55, ease: "power1.out" }, 0)
+      tl.fromTo(q(".plan__model"), { scale: 0.72, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.55, ease: "power1.out" }, 0)
         .fromTo(q(".plan__head > *"), { autoAlpha: 0, y: () => 40 * u() }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.03 }, 0.02)
         .to(q(".plan__head"), { autoAlpha: 0, y: () => -80 * u(), duration: 0.14 }, 0.36)
         .fromTo(q(".plan__card"), { clipPath: "inset(50% 50% 50% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.12, ease: "power2.out" }, 0.48)
         .fromTo(q(".plan__card > *"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06, stagger: 0.02 }, 0.56)
-        .to(q(".plan__model"), { scale: 1.06, duration: 0.45 }, 0.55);
+        // the photo starts beside the title (CSS); once that has gone it moves to the centre, under the card
+        .to(q(".plan__model"), { x: () => (window.innerWidth < 768 ? 0 : -290 * u()), duration: 0.14, ease: "power2.inOut" }, 0.36)
+        .to(q(".plan__model"), { scale: () => (window.innerWidth < 768 ? 1.06 : 1.2), duration: 0.45 }, 0.55);
     },
     [0.22, 0.7],
   );

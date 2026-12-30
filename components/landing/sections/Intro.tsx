@@ -94,7 +94,9 @@ export function Hero({ ready }: { ready: boolean }) {
           <Lines lines={hero.tagline} />
         </p>
         <div className="hero__block">
-          <p className="t-small hero__note">{hero.note}</p>
+          <p className="t-small hero__note">
+            <Lines lines={hero.note} />
+          </p>
           <button className="hero__down" aria-label="Scroll down" onClick={() => scrollToTarget("#about")}>
             <Arrow dir="down" />
           </button>
@@ -105,7 +107,7 @@ export function Hero({ ready }: { ready: boolean }) {
 }
 
 /* =========================================================================
-   FOUNDERS — after the intro: its graphite stage slides over the intro's end,
+   FOUNDERS — after the products: its graphite stage slides over the last product card,
    a white box rises, the two founders' photos come up, then their short quote word by word
    ========================================================================= */
 
@@ -132,7 +134,7 @@ export function Founders() {
   );
 
   return (
-    <section className="fnd scene under" ref={ref} id="founders" data-theme="dark">
+    <section className="fnd scene under" ref={ref} id="founders" data-rest={124 / 260} data-theme="dark">
       <div className="scene__sticky">
         <Panel side="left" tab="calc(var(--u) * 710)" step="calc(var(--u) * 56)" theme="light" className="fnd__panel">
           <p className="t-small t-grey fnd__label">
@@ -200,6 +202,7 @@ export function Idea() {
     return () => ctx.revert();
   }, []);
 
+  const photos = idea.images.filter((p) => p.img);
   const words = idea.big.split(" ");
   // simple line chunks so each line can be revealed (approx. 5 words per line at this size)
   const chunks: string[] = [];
@@ -231,13 +234,16 @@ export function Idea() {
         </p>
         <p className="t-small idea__small">{idea.small}</p>
       </div>
-      <div className="idea__imgs">
-        {idea.images.map((p, i) => (
-          <div className="idea__pic" key={i}>
-            <Ph pic={p} />
-          </div>
-        ))}
-      </div>
+      {/* shown once there are photos; until then the section ends right after the text */}
+      {photos.length > 0 && (
+        <div className="idea__imgs">
+          {photos.map((p, i) => (
+            <div className="idea__pic" key={i}>
+              <Ph pic={p} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

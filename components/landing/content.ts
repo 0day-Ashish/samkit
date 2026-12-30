@@ -29,6 +29,14 @@ export const contact = {
 
 export const nav = {
   contact: "Contact us",
+  sections: "Sections",
+  // the header's tabs, in page order: homepage sections ("/#id") and the site's own pages
+  tabs: [
+    { label: "About us", target: "/about" },
+    { label: "Founders", target: "/#founders" },
+    { label: "Vision", target: "/#vision" },
+    { label: "FAQ", target: "/#faq" },
+  ],
 };
 
 export const preloader: Pic = {
@@ -43,12 +51,12 @@ export const hero = {
   tagline: ["Giving tyres a new life.", "Powering a circular future."],
   info: "Tyre recycling manufacturer based in Halol, India. Turning end-of-life tyres into valuable raw materials.",
   // on the white band, to the right of the logo
-  note: "Rubber powder, crumb rubber and granules, recovered from end-of-life tyres in Halol, Gujarat.",
+  note: ["Tyre recycling manufacturer based in Halol, India, turning end of life TBR tyres into", "Powder | Granule | Chips | Steel"],
 };
 
-/* the founders' message, in a white box after the intro (the statement with the wheel) */
+/* the founders' message, in a white box after the products */
 export const founders = {
-  num: 2,
+  num: 3,
   title: "Founders",
   label: ["A word from", "the founders"],
   // short quote, drawn from the founders' own lines elsewhere on the site: to be approved by them
@@ -73,13 +81,15 @@ export const idea = {
 };
 
 export const location = {
-  num: 3,
+  num: 2,
   title: "What we make",
   // behind the white box, through the intro and all three product cards
   image: { img: "/images/loc-plant.webp", hint: "Inside the plant by day: the shredding line, rubber piles and bulk bags", tone: "sky" } as Pic,
   kicker: ["From discarded tyres", "to recycled rubber"],
   body: "Our focus is on processing discarded tyres into different forms of recycled rubber: dependable raw materials for industries looking for reliable recycled rubber solutions.",
   // specs: the sizes are typical ranges for these materials, placeholders until the client confirms its own grades.
+  // the uses' and steps' photos are real stock photos (pexels.com/photo/ 15501907, 949131, 8032755, 4575148,
+  // 11685816, 32900156, 18526556, 38192851, 4464720, 38448743, 15059762); a step without one shows the product
   // `page` is each product's own page (/products/<slug>): draft copy built from the client's lines
   // elsewhere on the site, to be approved by them
   cards: [
@@ -105,14 +115,14 @@ export const location = {
           { label: "Steel and fibre", value: "Separated out" },
         ],
         uses: [
-          { title: "Rubber compounding", text: "Blended into new rubber compounds as a recycled raw material alongside virgin rubber." },
-          { title: "Moulded products", text: "Pressed and bonded into moulded parts, pads and profiles." },
-          { title: "Mats and rubber goods", text: "A base material for mats, sheets and other everyday rubber goods." },
+          { title: "Rubber compounding", img: "/images/products/compounding.webp", text: "Blended into new rubber compounds as a recycled raw material alongside virgin rubber." },
+          { title: "Moulded products", img: "/images/products/moulded.webp", text: "Pressed and bonded into moulded parts, pads and profiles." },
+          { title: "Mats and rubber goods", img: "/images/products/mats.webp", text: "A base material for mats, sheets and other everyday rubber goods." },
         ],
         steps: [
-          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
-          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
-          { title: "Fine grinding", text: "The rubber is ground and screened to 30–80 mesh." },
+          { title: "Shredding", img: "/images/products/step-tyres.webp", result: "Rubber chips", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", img: "/images/products/step-steel.webp", result: "Steel and fibre out", text: "The steel and fibre are separated from the rubber." },
+          { title: "Fine grinding", img: "", result: "30–80 mesh powder", text: "The rubber is ground and screened to 30–80 mesh." },
         ],
       },
     },
@@ -138,14 +148,14 @@ export const location = {
           { label: "Steel and fibre", value: "Separated out" },
         ],
         uses: [
-          { title: "Rubber-modified bitumen", text: "Blended into bitumen to make crumb-rubber-modified binders for road surfacing." },
-          { title: "Road construction", text: "A recycled raw material for road building projects." },
-          { title: "Further processing", text: "A feedstock for grinding into finer granules and powder." },
+          { title: "Rubber-modified bitumen", img: "/images/products/bitumen.webp", text: "Blended into bitumen to make crumb-rubber-modified binders for road surfacing." },
+          { title: "Road construction", img: "/images/products/roads.webp", text: "A recycled raw material for road building projects." },
+          { title: "Further processing", img: "/images/products/processing.webp", text: "A feedstock for grinding into finer granules and powder." },
         ],
         steps: [
-          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
-          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
-          { title: "Granulating", text: "The rubber is granulated and graded to 3–8 mm." },
+          { title: "Shredding", img: "/images/products/step-tyres.webp", result: "Rubber chips", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", img: "/images/products/step-steel.webp", result: "Steel and fibre out", text: "The steel and fibre are separated from the rubber." },
+          { title: "Granulating", img: "", result: "3–8 mm crumb", text: "The rubber is granulated and graded to 3–8 mm." },
         ],
       },
     },
@@ -171,14 +181,14 @@ export const location = {
           { label: "Steel and fibre", value: "Separated out" },
         ],
         uses: [
-          { title: "Sports surfaces", text: "Infill and base layers for sports fields and running tracks." },
-          { title: "Playgrounds", text: "Bound into soft, shock-absorbing surfaces for play areas." },
-          { title: "Safety flooring", text: "Pressed into tiles and rolls for gyms, walkways and work areas." },
+          { title: "Sports surfaces", img: "/images/products/sports.webp", text: "Infill and base layers for sports fields and running tracks." },
+          { title: "Playgrounds", img: "/images/products/playground.webp", text: "Bound into soft, shock-absorbing surfaces for play areas." },
+          { title: "Safety flooring", img: "/images/products/flooring.webp", text: "Pressed into tiles and rolls for gyms, walkways and work areas." },
         ],
         steps: [
-          { title: "Shredding", text: "End-of-life tyres are shredded into chips." },
-          { title: "Separation", text: "The steel and fibre are separated from the rubber." },
-          { title: "Granulating and screening", text: "The rubber is granulated and screened to a uniform 1–3 mm." },
+          { title: "Shredding", img: "/images/products/step-tyres.webp", result: "Rubber chips", text: "End-of-life tyres are shredded into chips." },
+          { title: "Separation", img: "/images/products/step-steel.webp", result: "Steel and fibre out", text: "The steel and fibre are separated from the rubber." },
+          { title: "Granulating and screening", img: "", result: "1–3 mm granules", text: "The rubber is granulated and screened to a uniform 1–3 mm." },
         ],
       },
     },
@@ -233,7 +243,8 @@ export const plan = {
   num: 1,
   label: "Our Halol facility",
   title: ["Built for", "the future"],
-  model: { img: "", hint: "3D model: Halol plant, white/clay render", tone: "light" } as Pic,
+  // real stock photo (pexels.com/photo/29274554) until the client sends one of the Halol plant
+  model: { img: "/images/tyre-yard.webp", hint: "Halol plant exterior by day (landscape, 16:9)", tone: "light" } as Pic,
   button: "See the facility",
 };
 
@@ -248,19 +259,17 @@ export const products = {
 export const rnd = {
   num: 1,
   title: "Values",
-  image: { img: "", hint: "Clean plant interior", tone: "light" } as Pic,
+  // this page's photos are real stock photos (pexels.com/photo/33369528, 29224608, 5878442, 32900156,
+  // 2760241) until the client sends its own
+  image: { img: "/images/values-plant.webp", hint: "Clean plant interior", tone: "light" } as Pic,
   kicker: ["Quality must come", "before profits"],
   body: "We see financial success not as the primary objective, but as a natural outcome of doing things right.",
-  objects: [
-    { img: "", hint: "Object: tyre slice", tone: "dark" },
-    { img: "", hint: "Object: rubber block", tone: "light" },
-    { img: "", hint: "Object: steel wire", tone: "steel" },
-    { img: "", hint: "Object: granule", tone: "warm" },
-  ] as Pic[],
+  // shown only where the 3D raw materials cannot run (no WebGL)
+  objectsFallback: "/products/rubber-granules.webp",
   objectsText: "With the right technology and responsible processes, every discarded tyre becomes a valuable raw material.",
   bigTitle: "Quality before profit",
   bigText: "We have always believed that quality must come before profits.",
-  sideImage: { img: "", hint: "Founders / team at work", tone: "warm" } as Pic,
+  sideImage: { img: "/images/about-work.webp", hint: "Founders / team at work", tone: "warm" } as Pic,
   sideText:
     "Our true ambition goes beyond building a successful business. It is to create meaningful employment, contribute to industrial growth and to the economy.",
   numbers: [
@@ -269,9 +278,9 @@ export const rnd = {
     { label: ["Shared", "vision"], value: "1" },
   ],
   gallery: [
-    { img: "", hint: "Gallery: plant", tone: "light" },
-    { img: "", hint: "Gallery: machinery", tone: "steel" },
-    { img: "", hint: "Gallery: team", tone: "warm" },
+    { img: "/images/gallery-plant.webp", hint: "Gallery: plant", tone: "light" },
+    { img: "/images/gallery-machinery.webp", hint: "Gallery: machinery", tone: "steel" },
+    { img: "/images/gallery-worker.webp", hint: "Gallery: team", tone: "warm" },
   ] as Pic[],
 };
 
@@ -295,7 +304,8 @@ export const comfort = {
 export const technology = {
   num: 2,
   title: "Technology",
-  image: { img: "", hint: "Shredder / granulator close-up", tone: "steel" } as Pic,
+  // real stock photo (pexels.com/photo/28752154)
+  image: { img: "/images/tech-gears.webp", hint: "Shredder / granulator close-up", tone: "steel" } as Pic,
   kicker: ["The right", "technology"],
   body: "Responsible processes and a commitment to resource recovery turn end-of-life tyres into valuable raw materials.",
   text: "Discarded tyres are shredded, the steel and fibre are separated, and the rubber is granulated and ground into powder, crumb and granules of consistent size and quality.",

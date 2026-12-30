@@ -151,9 +151,13 @@ function ProductUses({ card }: { card: Card }) {
       <ul className="pd-uses__list">
         {card.page.uses.map((u, k) => (
           <li className="pd-use rv" key={u.title} style={delay(k)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pd-use__img" src={u.img} alt="" draggable={false} loading="lazy" decoding="async" />
             <span className="t-small pd-use__num">{num(k)}</span>
-            <p className="pd-use__title">{u.title}</p>
-            <p className="pd-use__text">{u.text}</p>
+            <div className="pd-use__in">
+              <h3 className="pd-use__title">{u.title}</h3>
+              <p className="pd-use__text">{u.text}</p>
+            </div>
           </li>
         ))}
       </ul>
@@ -167,23 +171,36 @@ function ProductSteps({ card }: { card: Card }) {
   useReveal(ref);
   return (
     <section className="pd-steps" ref={ref} data-theme="light">
-      <h2 className="t-h3 pd-title rv">{productPage.steps}</h2>
-      <ol className="pd-steps__list">
-        {card.page.steps.map((s, k) => (
-          <li className="pd-step rv" key={s.title} style={delay(k)}>
-            <span className="pd-step__dot">
-              <Dot n={k + 1} className="dot--dark" />
-            </span>
-            <p className="pd-step__title">{s.title}</p>
-            <p className="pd-step__text">{s.text}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="rv">
+      <div className="pd-steps__head rv">
+        <h2 className="t-h3 pd-title">{productPage.steps}</h2>
         <Link prefetch={false} href="/technology" className="pd-link t-small" onClick={go("/technology")}>
           {productPage.process} <Arrow />
         </Link>
       </div>
+      {/* from the tyre to this page's product: each stage leads on to the next */}
+      <ol className="pd-steps__list">
+        {card.page.steps.map((s, k) => (
+          <li className="pd-step rv" key={s.title} style={delay(k * 2)}>
+            <div className={`pd-step__stage${s.img ? "" : " pd-step__stage--product"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.img || card.product} alt="" draggable={false} loading="lazy" decoding="async" />
+              <span className="t-small pd-step__result">{s.result}</span>
+            </div>
+            {k < card.page.steps.length - 1 && (
+              <span className="pd-step__next" aria-hidden="true">
+                <Arrow />
+              </span>
+            )}
+            <div className="pd-step__in">
+              <Dot n={k + 1} className="dot--dark" />
+              <div>
+                <h3 className="pd-step__title">{s.title}</h3>
+                <p className="pd-step__text">{s.text}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

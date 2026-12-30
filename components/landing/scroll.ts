@@ -84,7 +84,15 @@ export function getLenis() {
 
 export function scrollToTarget(target: string | number, immediate = false) {
   if (!lenis) return;
-  lenis.scrollTo(target as string, { duration: immediate ? 0 : 2.2, immediate, easing: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) });
+  let to = target;
+  if (typeof target === "string") {
+    const el = document.querySelector<HTMLElement>(target);
+    if (!el) return;
+    // pinned scenes start empty: `data-rest` (0..1 of the scene's scroll) is where their content is fully in
+    const rest = Number(el.dataset.rest ?? 0);
+    to = el.getBoundingClientRect().top + window.scrollY + rest * (el.offsetHeight - window.innerHeight);
+  }
+  lenis.scrollTo(to, { duration: immediate ? 0 : 2.2, immediate, easing: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) });
 }
 
 /**

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { comfort, rnd } from "../content";
 import { gsap, u } from "../scroll";
+import { Materials } from "../Materials";
 import { Dot, Icon, Lines, Panel, Ph, useAutoHeader, useScene } from "../ui";
 
 const vh = () => window.innerHeight;
@@ -48,24 +49,20 @@ function Chapter({
 }
 
 /* =========================================================================
-   R&D (lobby) — white chapter panel, then floating objects
+   R&D (lobby) — white chapter panel, then a 3D tyre that comes apart into its raw materials
    ========================================================================= */
 
 export function Rnd() {
   const ref = useRef<HTMLElement>(null);
-  useAutoHeader(ref, [".rnd__bg", ".rnd__obj"]);
+  useAutoHeader(ref, [".rnd__bg"]);
   useScene(
     ref,
     (tl, q) => {
       titleIn(tl, q, ".rnd__bg", ".rnd__chap");
       tl.fromTo(q(".rnd__objs"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.12, ease: "power2.inOut" }, 0.3);
-      q(".rnd__obj").forEach((o, i) => {
-        const sp = [1.4, 0.7, 1.1, 1.8][i] ?? 1;
-        tl.fromTo(o, { y: () => vh() * 0.5 * sp, rotate: (i % 2 ? -1 : 1) * 12 }, { y: () => -vh() * 0.2 * sp, rotate: 0, duration: 0.7 }, 0.3);
-      });
       tl.fromTo(q(".rnd__otext"), { autoAlpha: 0, y: () => 30 * u() }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.44);
     },
-    [0.18, 0.62],
+    [0.18, 0.76],
   );
   return (
     <section className="rnd scene under" ref={ref} id="rnd" data-theme="light">
@@ -73,11 +70,7 @@ export function Rnd() {
         <Ph pic={rnd.image} className="rnd__bg fill" />
         <Chapter title={rnd.title} num={rnd.num} kicker={rnd.kicker} body={rnd.body} theme="light" side="right" tab={0} className="rnd__chap" />
         <div className="rnd__objs fill">
-          {rnd.objects.map((o, i) => (
-            <div className={`rnd__obj rnd__obj--${i}`} key={i}>
-              <Ph pic={o} label={false} />
-            </div>
-          ))}
+          <Materials trigger={ref} from={0.3} fallback={rnd.objectsFallback} className="rnd__mats fill" />
           <p className="t-small rnd__otext">{rnd.objectsText}</p>
         </div>
       </div>

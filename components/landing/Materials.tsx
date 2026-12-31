@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { ScrollTrigger } from "./scroll";
+import { ScrollTrigger, settleOf } from "./scroll";
 
 /**
  * The 3D tyre that comes apart into its raw materials as the pinned section `trigger` scrolls, from
@@ -22,7 +22,9 @@ export function Materials({ trigger, from, fallback, className = "" }: { trigger
         if (gone) return;
         const scene = createMaterials(host);
         let near = false;
-        const update = (p: number) => {
+        const settle = settleOf(trig);
+        const update = (progress: number) => {
+          const p = Math.min(1, progress * settle);
           scene.setProgress((p - from) / (1 - from));
           // draws only while on screen, from just before the scene is uncovered
           scene.setVisible(near && p > from - 0.04);

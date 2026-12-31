@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { Pic } from "./content";
-import { addWells, gsap, ScrollTrigger } from "./scroll";
+import { addWells, gsap, ScrollTrigger, settleOf } from "./scroll";
 
 /* ---------- image / placeholder ---------- */
 
@@ -154,9 +154,10 @@ export function useScene(
         scrollTrigger: { trigger: el, start: opts.start ?? "top top", end: opts.end ?? "bottom bottom", scrub: true, invalidateOnRefresh: true },
       });
       build(tl, gsap.utils.selector(el));
-      // pad the timeline to a 0..1 length so fractions map to scroll progress
-      if (tl.duration() < 1) tl.to({}, { duration: 1 - tl.duration() }, tl.duration());
-      if (tl.scrollTrigger && wells.length) undoWells = addWells(tl.scrollTrigger, wells);
+      // pad the timeline to a 0..1 length so fractions map to scroll progress (0..settle on phones)
+      const settle = settleOf(el);
+      if (tl.duration() < settle) tl.to({}, { duration: settle - tl.duration() }, tl.duration());
+      if (tl.scrollTrigger && wells.length) undoWells = addWells(tl.scrollTrigger, wells.map((w) => w / settle));
     }, el);
     return () => {
       undoWells?.();

@@ -36,6 +36,12 @@ export function addWells(st: ScrollTrigger, fractions: number[]) {
   };
 }
 
+/**
+ * `--settle` (CSS, 1 unless set): scenes are shorter on phones, and the next section still covers their
+ * last screen of scroll, so there the scene plays out in the first 1/settle of its scroll.
+ */
+export const settleOf = (el: Element) => Number(getComputedStyle(el).getPropertyValue("--settle")) || 1;
+
 function wellFactor(y: number) {
   const vh = window.innerHeight;
   const radius = vh * 0.45;
@@ -62,10 +68,12 @@ export function initScroll() {
     // thread and the animations visibly trail it).
     syncTouch: true,
     syncTouchLerp: 0.09,
-    touchInertiaExponent: 1.6,
-    touchMultiplier: 1,
+    touchInertiaExponent: 1.7,
+    // a swipe carries the page a little further than the finger, so the long scenes take fewer swipes
+    touchMultiplier: 1.25,
     virtualScroll: (data) => {
-      if (!lenis) return true;
+      // the wells are for the wheel only: under a finger they would just make the page feel stuck
+      if (!lenis || data.event.type.startsWith("touch")) return true;
       const f = wellFactor(lenis.targetScroll);
       data.deltaY *= f;
       return true;
@@ -89,7 +97,7 @@ export function scrollToTarget(target: string | number, immediate = false) {
     const el = document.querySelector<HTMLElement>(target);
     if (!el) return;
     // pinned scenes start empty: `data-rest` (0..1 of the scene's scroll) is where their content is fully in
-    const rest = Number(el.dataset.rest ?? 0);
+    const rest = Number(el.dataset.rest ?? 0) / settleOf(el);
     to = el.getBoundingClientRect().top + window.scrollY + rest * (el.offsetHeight - window.innerHeight);
   }
   lenis.scrollTo(to, { duration: immediate ? 0 : 2.2, immediate, easing: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2) });

@@ -117,7 +117,7 @@ export function Founders() {
   useScene(
     ref,
     (tl, q) => {
-      // timed in vh of scroll: the scene is 360vh, so it scrolls 260vh, and the next section
+      // timed in vh of scroll: the scene is 360vh, so it scrolls 260vh (shorter on phones, see the CSS), and the next section
       // starts sliding over the box for the last 100vh; the message has settled before that
       const v = (n: number) => n / 260;
       // every word starts hidden (a staggered fromTo only puts its first word in the "from" state up front)

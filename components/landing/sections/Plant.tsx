@@ -130,7 +130,7 @@ export function Closer() {
   useScene(
     ref,
     (tl, q) => {
-      // timed in vh of scroll: the scene is 560vh, so it scrolls 460vh, and the closing banner
+      // timed in vh of scroll: the scene is 560vh, so it scrolls 460vh (shorter on phones, see the CSS), and the closing banner
       // (.tm) starts sliding over the box for the last 100vh; the vision text has settled before that
       const v = v460;
       // both texts start hidden: a staggered fromTo only puts its first word in the "from" state up

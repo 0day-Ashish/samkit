@@ -4409,3 +4409,47 @@ html[data-logo="light"] .brand__img--light {
     display: none;
   }
 }
+
+/* =========================================================================
+   Phones: shorter pinned scenes, so the pages take less scrolling. The next section
+   covers a scene's last 100vh; --settle (read by useScene) makes the scene play out
+   in the first 1/settle of its scroll, before it is covered.
+   ========================================================================= */
+@media (max-width: 767px) {
+  .hero {
+    height: 260vh;
+  }
+  .idea__body {
+    padding-top: 36vh;
+  }
+  .idea__small {
+    margin-top: 34vh;
+  }
+  .idea:not(:has(.idea__imgs)) {
+    padding-bottom: 114vh;
+  }
+  .loc {
+    height: 480vh;
+    --settle: 1.2;
+  }
+  .fnd {
+    height: 300vh;
+    --settle: 1.1;
+  }
+  .closer {
+    height: 400vh;
+    --settle: 1.1;
+  }
+  .rnd {
+    height: 400vh;
+    --settle: 1.15;
+  }
+  .plan {
+    height: 280vh;
+    --settle: 1.25;
+  }
+  .chs {
+    height: 260vh;
+    --settle: 1.3;
+  }
+}
